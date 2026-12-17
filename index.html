@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Живая картинка атласа</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1f4e9e;font-family:Arial,sans-serif;color:#fff;text-align:center;padding:16px;box-sizing:border-box}
+h1{font-size:24px;margin:0 0 6px}p{margin:6px 0 14px;font-size:17px}input{font-size:20px;padding:12px;border-radius:12px;border:0;width:230px;text-align:center}
+button{font-size:20px;padding:12px 22px;border-radius:12px;border:0;background:#ffd63f;color:#1f2f66;font-weight:bold;margin-left:6px}
+#err{color:#ffd63f;min-height:24px}video{max-width:100%;max-height:75vh;border-radius:16px;background:#000}</style></head><body>
+<div id="f"><h1>Живая картинка атласа</h1><p>Введите слово с обложки атласа</p>
+<form onsubmit="go();return false"><input id="pw" type="password" autocomplete="off" autofocus><button>Открыть</button></form><div id="err"></div></div>
+<video id="v" controls autoplay playsinline loop hidden></video>
+<script>
+async function go(){const e=document.getElementById('err');e.textContent='';
+try{const b=new Uint8Array(await (await fetch('live.bin')).arrayBuffer());
+const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value.normalize('NFKC').toLowerCase().replace(/[^a-zа-яё0-9]/g,'')),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28));
+const v=document.getElementById('v');v.src=URL.createObjectURL(new Blob([p],{type:'video/mp4'}));v.hidden=false;document.getElementById('f').hidden=true;v.play()}
+catch(x){e.textContent='Слово не подошло. Попробуйте ещё раз.'}return false}
+</script></body></html>
