@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Живая страница атласа</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1f4e9e;font-family:Arial,sans-serif;color:#fff;text-align:center;padding:10px;box-sizing:border-box}
+body.open{justify-content:flex-start}h1{font-size:24px;margin:0 0 6px}p{margin:6px 0 14px;font-size:17px}input{font-size:20px;padding:12px;border-radius:12px;border:0;width:200px;max-width:60vw;text-align:center}
+button{font-size:20px;padding:12px 20px;border-radius:12px;border:0;background:#ffd63f;color:#1f2f66;font-weight:bold;margin-left:6px}
+#err{color:#ffd63f;min-height:24px;margin-top:10px}#m{width:100%;max-width:640px}video,img{display:block;width:100%;height:auto;border-radius:12px;margin:0 auto 12px}
+video{max-height:88vh;background:#000}audio{display:block;width:100%;margin:0 0 10px}[hidden]{display:none!important}</style></head><body>
+<div id="f"><h1>Живая страница атласа</h1><p>Введите слово из оглавления атласа</p>
+<form id="fm"><input id="pw" type="password" autocomplete="off" autofocus><button>Открыть</button></form><div id="err" role="alert"></div></div>
+<div id="m" hidden></div>
+<script>
+const err=document.getElementById('err'),KEY='zhivoy-atlas-vhod';let data=null,busy=false;
+const norm=t=>t.normalize('NFKC').trim().toLowerCase();
+async function load(){if(!data){const r=await fetch('live.bin',{cache:'no-cache'});if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}return data}
+async function go(word,quiet){if(busy||!word)return;busy=true;err.textContent='Открываю…';
+let b;try{b=await load()}catch(x){err.textContent='Не получилось загрузить. Проверьте интернет и нажмите ещё раз.';busy=false;return}
+let p;try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(word)),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28)))}
+catch(x){try{localStorage.removeItem(KEY)}catch(e){}err.textContent=quiet?'':'Слово не подошло. Попробуйте ещё раз.';busy=false;return}
+try{localStorage.setItem(KEY,norm(word))}catch(e){}
+show(p)}
+function show(p){const n=new DataView(p.buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(p.subarray(4,4+n))),box=document.getElementById('m');let o=4+n;
+for(const part of h){const url=URL.createObjectURL(new Blob([p.subarray(o,o+part.size)],{type:part.type}));o+=part.size;
+const kind=part.type.split('/')[0],e=document.createElement(kind==='image'?'img':kind);e.src=url;
+if(kind==='image')e.alt='Страница атласа';else{e.controls=true;e.autoplay=true;e.setAttribute('playsinline','');e.loop=!!part.loop}
+box.appendChild(e);if(e.play)e.play().catch(()=>{})}
+box.hidden=false;document.getElementById('f').hidden=true;document.body.classList.add('open')}
+document.getElementById('fm').onsubmit=e=>{e.preventDefault();go(document.getElementById('pw').value)};
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+if(saved)go(saved,true);
+</script></body></html>
