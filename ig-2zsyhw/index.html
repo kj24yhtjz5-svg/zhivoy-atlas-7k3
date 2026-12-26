@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Кто такие рыбы? – живая страница</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="water">
+<div id="app">
+  <header>
+    <div class="sub">Атлас · Окружающий мир, 1 кл. · ч. 1, с. 34–35</div>
+    <h1>КТО ТАКИЕ РЫБЫ?</h1>
+    <div id="lead"></div>
+    <div class="row"><div id="zones"></div><button id="count" type="button"></button></div>
+  </header>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint"><div class="swipe"><i></i><b>← веди пальцем →</b></div><span>Коснись – рассмотри поближе</span></div>
+    <div id="load">Загружаю…</div>
+  </main>
+  <nav id="tray"></nav>
+  <footer>– ◆ Карточки от Вадима ◆ –</footer>
+
+  <section id="detail" hidden>
+    <div class="top"><div><div id="zone"></div><h2 id="name"></h2></div><button id="x" type="button" aria-label="Закрыть">✕</button></div>
+    <div class="view"><canvas id="dv"></canvas><div id="dots"></div><div class="turn">крути пальцем</div></div>
+    <div id="fact"></div>
+    <div id="extra"></div>
+    <div id="loupe" hidden><i></i><p></p></div>
+    <button id="back" type="button"></button>
+  </section>
+
+  <section id="done" hidden>
+    <div class="card"><div class="h"></div><p class="t"></p><div class="list"></div><p class="tip"></p><button type="button"></button></div>
+  </section>
+</div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

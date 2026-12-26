@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Пятёркин: Южная Америка</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>:root{--bg:#124a26;--card:radial-gradient(circle at 50% 30%,#d6f59a,#2e8b3d 55%,#0d3a1d)}</style>
+</head><body>
+<div id="app">
+<header><h1>ЮЖНАЯ АМЕРИКА<small>Окружающий мир, 2&nbsp;кл. · учебник, ч.&nbsp;2, с.&nbsp;117</small></h1><button id="bglobe" aria-label="Открыть глобус">🌍</button><button id="bzap">Запомни!</button></header>
+<main id="scene"><div id="world"></div>
+<div id="lvl"><button id="up">↑ ВЕРХУШКИ<br>ДЕРЕВЬЕВ</button><div><i></i></div><button id="down">↓ РЕКА</button></div>
+<div id="hint" class="v"><i></i>веди пальцем от реки вверх:<br>кто живёт на верхушках деревьев?</div>
+</main>
+<footer><div id="chips"></div><div class="sm"><span>Открыто: <b id="count"></b></span><span>– ◆ Карточки от Вадима ◆ –</span></div></footer>
+<section id="card" hidden>
+<div id="stage"><div id="ground"></div><canvas id="gl" aria-label="объёмная фигура"></canvas><div id="flat"></div></div>
+<div id="tip"></div>
+<div id="txt"><h2 id="cname"></h2><p id="cfact"></p><p id="cnote"></p>
+<div id="btns"><button id="bsnd">▶ Голос</button><button id="bmore"></button><button id="back">✕ Назад</button></div></div>
+</section>
+<div id="zap" hidden><div><b>ЗАПОМНИ!</b><br>В Южной Америке протекает самая длинная и полноводная река планеты&nbsp;– Амазонка.<em>нажми, чтобы закрыть</em></div></div>
+<audio id="au" preload="auto"></audio>
+<section id="globe" hidden>
+<h2>ГДЕ НА ЗЕМЛЕ<br>ЮЖНАЯ АМЕРИКА?</h2>
+<div class="gsay"></div>
+<div class="gbox"><div class="gwrap"><canvas aria-label="глобус"></canvas></div></div>
+<button class="gskip">Сразу в тропический лес ›</button>
+<small>– ◆ Карточки от Вадима ◆ – · карта: Natural Earth</small>
+</section>
+</div>
+<script src="data.js"></script>
+<script>
+window.PAGE = {
+ "world": {
+  "w": 1800,
+  "h": 1800
+ },
+ "viewH": 1000,
+ "axis": "xy",
+ "start": {
+  "x": 930,
+  "y": 1300
+ },
+ "bg": [
+  {
+   "src": "img/les.webp",
+   "x": 0,
+   "y": 0,
+   "w": 1800,
+   "h": 1800
+  }
+ ],
+ "fg": [],
+ "items": [
+  {
+   "id": "tukan",
+   "kind": "animal",
+   "name": "ТУКАН",
+   "fact": "яркая птица тропиков",
+   "tex": "tukan",
+   "color": "#e0600f",
+   "p": 1.08,
+   "spin": false,
+   "noShadow": true,
+   "x": 960,
+   "y": 545,
+   "h": 340,
+   "label": {
+    "x": 1005,
+    "y": 478
+   },
+   "snd": "zv/tukan.mp3"
+  },
+  {
+   "id": "obezyana",
+   "kind": "animal",
+   "name": "ОБЕЗЬЯНА",
+   "fact": "ловко лазает, держится даже хвостом",
+   "tex": "obezyana",
+   "color": "#4a2c1a",
+   "p": 1.06,
+   "spin": false,
+   "noShadow": true,
+   "x": 1330,
+   "y": 850,
+   "h": 430,
+   "label": {
+    "x": 1330,
+    "y": 826
+   }
+  },
+  {
+   "id": "lenivec",
+   "kind": "animal",
+   "name": "ЛЕНИВЕЦ",
+   "fact": "висит на ветке",
+   "tex": "lenivec",
+   "color": "#8a4b1c",
+   "p": 1.1,
+   "spin": false,
+   "noShadow": true,
+   "x": 720,
+   "y": 950,
+   "h": 330,
+   "label": {
+    "x": 720,
+    "y": 956
+   }
+  },
+  {
+   "id": "yaguar",
+   "kind": "animal",
+   "name": "ЯГУАР",
+   "fact": "пятнистый хищник",
+   "tex": "yaguar",
+   "color": "#a86d00",
+   "p": 1.06,
+   "spin": false,
+   "noShadow": true,
+   "x": 885,
+   "y": 1400,
+   "h": 350,
+   "label": {
+    "x": 885,
+    "y": 1406
+   },
+   "snd": "zv/yaguar.mp3"
+  },
+  {
+   "id": "lamy",
+   "kind": "animal",
+   "name": "ЛАМЫ",
+   "fact": "звери гор",
+   "tex": "lamy",
+   "color": "#8a4b1c",
+   "p": 1.0,
+   "spin": false,
+   "note": "Горы Анды: здесь живут ламы.",
+   "snd": "zv/lama.mp3"
+  },
+  {
+   "id": "amazonka",
+   "kind": "place",
+   "name": "АМАЗОНКА",
+   "chip": "Амазонка",
+   "fact": "самая длинная, полноводная река",
+   "color": "#2152b5",
+   "p": 1,
+   "pic": "img/amazonka.webp",
+   "thumb": "img/amazonka.webp",
+   "dot": {
+    "x": 850,
+    "y": 1510
+   },
+   "label": {
+    "x": 850,
+    "y": 1555
+   },
+   "focus": {
+    "x": 900,
+    "y": 1400
+   }
+  },
+  {
+   "id": "karta",
+   "kind": "map",
+   "name": "ЮЖНАЯ АМЕРИКА",
+   "chip": "Карта",
+   "fact": "нажми на точку – узнаешь, что там",
+   "color": "#13756b",
+   "thumb": "img/map.webp"
+  }
+ ],
+ "map": {
+  "src": "img/map.webp",
+  "w": 1572,
+  "h": 1841,
+  "river": "M502,436 L585,420 L644,394 L751,420 L821,401 L928,382 L1011,368 L1051,349 L1089,354",
+  "marks": [
+   {
+    "label": "БРАЗИЛИЯ",
+    "name": "БРАЗИЛИЯ",
+    "fact": "самая большая страна материка",
+    "color": "#1c6b2c",
+    "x": 1082,
+    "y": 565,
+    "tx": 1082,
+    "ty": 675
+   },
+   {
+    "label": "АНДЫ",
+    "name": "ГОРЫ АНДЫ",
+    "fact": "здесь живут ламы",
+    "color": "#6e3610",
+    "x": 585,
+    "y": 734,
+    "tx": 535,
+    "ty": 824,
+    "anchor": "end",
+    "more": {
+     "id": "lamy",
+     "text": "Ламы"
+    }
+   },
+   {
+    "label": "АМАЗОНКА",
+    "name": "АМАЗОНКА",
+    "fact": "самая длинная, полноводная река",
+    "color": "#1450c8",
+    "x": 751,
+    "y": 420,
+    "tx": 791,
+    "ty": 345,
+    "more": {
+     "id": "amazonka",
+     "text": "Посмотреть"
+    }
+   }
+  ]
+ },
+ "globe": {
+  "here": 4,
+  "acc": "Южную Америку",
+  "other": {
+   "id": 2,
+   "url": "../2-18/index.html"
+  }
+ }
+};
+</script>
+<script src="engine.js"></script>
+<script src="globe.js"></script>
+</body></html>

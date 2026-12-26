@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Москва – столица России</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#0b1d4d;font-family:Arial,Helvetica,sans-serif;color:#fff}
+body{overscroll-behavior:none}
+#app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(#0b1d4d,#1b3d8f 55%,#0b1d4d)}
+header{background:#2152b5;border-bottom:4px solid #f2a51a;text-align:center;padding:6px 4px 5px;flex:none}
+header small{display:block;font-size:11px;color:#dfe8ff}
+header h1{font-size:clamp(17px,5.1vw,23px);letter-spacing:.3px;white-space:nowrap}
+#stage{flex:1;position:relative;min-height:0;touch-action:none;cursor:grab;overflow:hidden}
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#stage::before{content:"";position:absolute;inset:-30px;background:var(--bgimg) center/cover;filter:blur(12px) brightness(1)}
+#nogl{z-index:1}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none}
+.pin i{position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.pin u{position:absolute;inset:2px;border-radius:50%;border:3px solid #fff;opacity:0;animation:puls 1.8s ease-out infinite}
+.pin.on i{left:5px;top:5px;width:20px;height:20px;background:#ffd23f}
+@keyframes puls{0%{transform:scale(.4);opacity:.95}100%{transform:scale(1.35);opacity:0}}
+.glint{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0 9%,transparent 22%),linear-gradient(#fff,#fff) center/100% 1.5px no-repeat,linear-gradient(#fff,#fff) center/1.5px 100% no-repeat;-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:gl 4s ease-in-out infinite}
+@keyframes gl{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}80%{opacity:1;transform:scale(1.15) rotate(40deg)}}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fff;color:#1b3d8f;border-radius:24px;padding:8px 16px 8px 46px;font-weight:bold;font-size:16px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.4);transition:opacity .4s}
+#hint b{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#ff7b2c;box-shadow:0 0 0 5px rgba(255,123,44,.3);animation:sw 1.6s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:translateX(-4px)}50%{transform:translateX(12px)}}
+#zoomout{position:absolute;left:8px;top:8px;border:0;border-radius:20px;background:#fff;color:#1b3d8f;font-weight:bold;font-size:14px;padding:8px 13px;display:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#panel{flex:none;margin:0 8px;background:#fff;color:#1d1d1d;border-radius:14px;border-left:8px solid var(--c,#b3261e);min-height:62px;padding:7px 10px;display:flex;align-items:center;gap:8px}
+#panel .tx{flex:1;text-align:center}
+#panel b{display:block;font-size:17px;color:var(--c,#b3261e);line-height:1.15}
+#panel span{display:block;font-size:16px;line-height:1.2;margin-top:2px}
+#panel button{flex:none;border:0;border-radius:18px;background:var(--c,#b3261e);color:#fff;font-weight:bold;font-size:14px;padding:9px 11px;display:none}
+.row{flex:none;display:flex;gap:6px;padding:7px 8px 2px}
+.row button{flex:1;border:0;border-radius:20px;font-weight:bold;font-size:14px;padding:10px 4px;background:#ffd23f;color:#1b3d8f;white-space:nowrap}
+.row button.on{background:#ff7b2c;color:#fff}
+#strip{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 8px 4px;scrollbar-width:none;touch-action:pan-x}
+#strip::-webkit-scrollbar{display:none}
+#sbox{flex:none;position:relative}
+.chmore{position:absolute;top:50%;width:30px;height:46px;margin-top:-22px;border:2px solid #fff;background:#ff7b2c;color:#fff;font-size:28px;font-weight:bold;line-height:38px;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:2}
+.chmore.l{left:0;border-radius:0 16px 16px 0}
+.chmore.r{right:0;border-radius:16px 0 0 16px;animation:nud 1.6s ease-in-out infinite}
+.chmore.off{display:none}
+@keyframes nud{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+#strip button{flex:0 0 90px;border:3px solid transparent;border-radius:14px;background:#fff;color:#1d1d1d;font-weight:bold;font-size:11px;line-height:1.1;padding:3px 2px 4px;display:flex;flex-direction:column;align-items:center}
+#strip button.on{border-color:#ff7b2c;background:#fff3df}
+#strip img{width:78px;height:66px;object-fit:contain;pointer-events:none}
+#strip button.txt{justify-content:center;background:#e4f4e6;color:#1f6a2c}
+#strip button.txt span{margin:auto;font-size:13px;line-height:1.2}
+#strip span{margin-top:auto;padding-top:2px;text-align:center}
+footer{flex:none;text-align:center;padding:3px 8px calc(5px + env(safe-area-inset-bottom))}
+footer .zp{background:#fbe1e4;color:#1d1d1d;border:2px solid #c62828;border-radius:12px;font-size:14px;font-weight:bold;padding:4px}
+footer .zp i{font-style:normal;color:#c62828;margin-right:5px}
+footer .wm{font-size:10px;opacity:.7;margin-top:3px}
+.ov{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 38%,#3a64c0,#0b1d4d 75%);padding:0 0 env(safe-area-inset-bottom)}
+.ov.on{display:flex}
+.ov .x{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#1b3d8f;font-size:24px;font-weight:bold;z-index:5}
+#v3d{width:100%;max-width:520px;flex:1;min-height:0;position:relative;touch-action:none;perspective:900px;cursor:grab;margin-top:52px}
+#st{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#st img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.ov.words{justify-content:center}
+.ov.words #v3d,.ov.words .nav{display:none}
+.ov.words .card b{font-size:28px}.ov.words .card span{font-size:24px;font-weight:bold}
+.card{width:calc(100% - 20px);max-width:500px;background:#fff;color:#1d1d1d;border-radius:18px;border-top:8px solid var(--c);text-align:center;padding:10px 12px 12px;margin-bottom:8px}
+.card b{display:block;font-size:23px;color:var(--c);line-height:1.15}
+.card span{display:block;font-size:19px;margin-top:5px;line-height:1.25}
+.tip{font-size:14px;color:#ffe680;font-weight:bold;padding:4px 0 8px}
+.nav{display:flex;gap:10px;margin-bottom:12px}
+.nav button{border:0;border-radius:22px;background:#ffd23f;color:#1b3d8f;font-weight:bold;font-size:16px;padding:10px 22px}
+/* 20 башен */
+#bashni h2{margin:16px 62px 0 12px;font-size:17px;line-height:1.25;text-align:center}
+#bashni .sub{font-size:14px;color:#dfe8ff;margin:6px 10px 0;text-align:center}
+#cnt{font-size:46px;font-weight:bold;color:#ffd23f;margin-top:8px;line-height:1}
+#cntt{font-size:15px;font-weight:bold;min-height:20px;margin-top:3px}
+#tbox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:900px}
+#plan{position:relative;width:min(90vw,500px,56vh);aspect-ratio:1;transform:rotateX(24deg);transform-style:preserve-3d;touch-action:none}
+#plan>img{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;box-shadow:0 22px 30px rgba(0,0,0,.55),0 8px 0 #2b5a12}
+.tw{position:absolute;width:8%;height:8%;margin:-4% 0 0 -4%;border-radius:50%;background:#fff;border:2px solid #8a1c14;color:#8a1c14;font-weight:bold;font-size:min(3.8vw,17px);display:flex;align-items:center;justify-content:center;transition:transform .25s,background .2s}
+.tw.sp{border-color:#fff;background:#c62828;color:#fff}
+.tw.ok{background:#ffd23f;border-color:#fff;color:#5a1a00;transform:translateZ(16px) scale(1.12);box-shadow:0 10px 8px rgba(0,0,0,.4)}
+.tw.sp.ok{background:#ff5a2c;color:#fff}
+.lb{position:absolute;background:#fff;border-radius:5px;font-weight:bold;font-size:min(3.3vw,15px);color:#c62828;padding:1px 4px;text-align:center;line-height:1.1;pointer-events:none}
+#nogl{display:none;position:absolute;inset:0;align-items:center;justify-content:center}
+#nogl img{max-width:100%;max-height:100%}
+/* низкий экран (телефон с панелями браузера) – больше места Кремлю */
+@media (max-height:720px){
+ header{padding:3px 4px}
+ #panel{min-height:48px;padding:4px 8px}
+ #panel b{font-size:15px}#panel span{font-size:14px}
+ .row{padding:5px 8px 0}.row button{padding:7px 4px;font-size:13px}
+ #strip{padding:5px 8px 2px}#strip button{flex-basis:80px}
+ #strip img{width:70px;height:52px}
+ footer .zp{font-size:13px;padding:2px}footer .wm{margin-top:1px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><small>Атлас · Окружающий мир, 2 кл. · учебник, ч. 2, с. 96–105</small><h1>МОСКВА – СТОЛИЦА РОССИИ</h1></header>
+ <div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="pins"></div>
+  <button id="zoomout">Весь Кремль</button>
+  <div id="hint"><b></b>Веди пальцем – крути Кремль!</div>
+ </div>
+ <div id="panel"><div class="tx"><b id="pn">МОСКОВСКИЙ КРЕМЛЬ</b><span id="pf">сердце Москвы</span></div><button id="more">Крутить башню</button></div>
+ <div class="row"><button id="bvoice">▶ Слушать</button><button id="btour">Экскурсия</button><button id="bt20">Посчитай башни</button></div>
+ <div id="sbox"><div id="strip"></div><button class="chmore l" aria-label="листать назад">‹</button><button class="chmore r" aria-label="листать дальше">›</button></div>
+ <footer><div class="zp"><i>ЗАПОМНИ!</i>Москва – столица России.</div><div class="wm">– ◆ Карточки от Вадима ◆ –</div></footer>
+</div>
+
+<div class="ov" id="card">
+ <button class="x" aria-label="закрыть">✕</button>
+ <div id="v3d"></div>
+ <div class="card" id="ci"><b></b><span></span></div>
+ <div class="nav"><button id="prev">◀ Назад</button><button id="next">Дальше ▶</button></div>
+</div>
+
+<div class="ov" id="bashni">
+ <button class="x" aria-label="закрыть">✕</button>
+ <h2>Обойди пальцем стены Кремля<br>по&nbsp;треугольнику<br>и посчитай башни&nbsp;– их&nbsp;20!</h2>
+ <div class="sub">На плане река слева – как на большой картинке.</div>
+ <div id="cnt">0</div><div id="cntt">Веди пальцем по кружкам!</div>
+ <div id="tbox"><div id="plan"><img src="i/plan.webp" alt="План стен Кремля" draggable="false"></div></div>
+ <div class="nav"><button id="again">Сначала</button></div>
+</div>
+
+<audio id="au" preload="none"></audio>
+<script src="data.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const RED='#c62828',PURPLE='#7b2fa8',GOLD='#a86d00',BROWN='#8a4b1c',TEAL='#13756b',GREEN='#2e8b3d';
+/* названия и факты – только из текста страницы 2-10 */
+const IT={
+ kreml:{n:'МОСКОВСКИЙ КРЕМЛЬ',s:'Кремль',f:'сердце Москвы',c:'#b3261e',pt:[285,748],th:'i/t_kreml.webp'},
+ spas:{n:'СПАССКАЯ БАШНЯ',s:'Спасская башня',f:'главные ворота',c:RED,pt:[1140,300],th:'i/t_spas.webp',img:'i/spas.webp'},
+ ivan:{n:'КОЛОКОЛЬНЯ «ИВАН ВЕЛИКИЙ»',s:'Иван Великий',f:'стоит внутри Кремля',c:TEAL,pt:[906,215],th:'i/t_ivan.webp'},
+ plosh:{n:'КРАСНАЯ ПЛОЩАДЬ',s:'Красная площадь',f:'главная площадь страны',c:RED,pt:[1090,1010],th:'i/t_plosh.webp'},
+ vasilij:{n:'ХРАМ ВАСИЛИЯ БЛАЖЕННОГО',s:'Храм Василия Блаженного',f:'на Красной площади',c:PURPLE,img:'i/vasilij.webp'},
+ gerb:{n:'ГЕРБ МОСКВЫ',s:'Герб Москвы',f:'всадник поражает змея',c:RED,img:'i/gerb.webp'},
+ bolshoj:{n:'БОЛЬШОЙ ТЕАТР',s:'Большой театр',f:'театр оперы и балета',c:BROWN,img:'i/bolshoj.webp'},
+ hhs:{n:'ХРАМ ХРИСТА СПАСИТЕЛЯ',s:'Храм Христа Спасителя',f:'храм с золотым куполом',c:GOLD,img:'i/hhs.webp'},
+ dolg:{n:'ЮРИЙ ДОЛГОРУКИЙ',s:'Юрий Долгорукий',f:'основал Москву более 870 лет назад',c:BROWN,img:'i/dolg.webp'},
+ tretyak:{n:'ТРЕТЬЯКОВСКАЯ ГАЛЕРЕЯ',s:'Третьяковка',f:'музей картин',c:PURPLE,img:'i/tretyak.webp'},
+ zaryad:{n:'ПАРК «ЗАРЯДЬЕ»',s:'Парк «Зарядье»',f:'открылся в 2017 году',c:GREEN,img:'i/zaryadye.webp'}
+};
+const ON_MAP=['kreml','spas','ivan','plosh'];
+const CARDS=['spas','vasilij','gerb','bolshoj','hhs','dolg','tretyak','zaryad'];
+
+/* ---------- объёмный Кремль (WebGL) ---------- */
+const D=window.K,N=D.N,CAM=4.6;
+$('#stage').style.setProperty('--bgimg',`url(${D.bg})`);
+const stage=$('#stage'),cv=$('#gl'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true});
+let W=0,H=0,unit=1,dpr=1;
+const view={yaw:0,pitch:.06,zoom:1,px:0,py:0},goal={yaw:0,pitch:.06,zoom:1,px:0,py:0};
+let idle=true,lastTouch=0,sel='kreml',focused=false;
+const gz=py=>D.depth*Math.min(1,Math.max(0,(py-170)/(N-170)))-D.depth/2;
+function zAt(px,py){const g=D.grid,x=px/N*g,y=py/N*g,i=Math.min(g-1,Math.max(0,x|0)),j=Math.min(g-1,Math.max(0,y|0)),fx=x-i,fy=y-j,Z=(a,b)=>D.z[b*(g+1)+a];
+ return (Z(i,j)*(1-fx)+Z(i+1,j)*fx)*(1-fy)+(Z(i,j+1)*(1-fx)+Z(i+1,j+1)*fx)*fy;}
+/* точка картинки -> 3D так, что прямо спереди картинка выглядит как на странице */
+function P3(px,py,z){const s=(CAM-z)/CAM;return[(px-N/2)/(N/2)*s,(N/2-py)/(N/2)*s,z];}
+function rot(p){const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+ const x=p[0]*cy+p[2]*sy,z1=-p[0]*sy+p[2]*cy;return[x,p[1]*cp-z1*sp,p[1]*sp+z1*cp];}
+function screenRaw(px,py,z){const r=rot(P3(px,py,z===undefined?zAt(px,py):z)),k=CAM/(CAM-r[2]);return[r[0]*k*unit,-r[1]*k*unit];}
+function screen(px,py,z){const q=screenRaw(px,py,z);return[W/2+q[0]*view.zoom+view.px,H/2+q[1]*view.zoom+view.py];}
+
+let prog,loc,meshBG,texW;
+const VS=`attribute vec3 p;attribute vec2 t;uniform vec2 ang,half_,pan;uniform float unit,zoom,cam;varying vec2 v;
+void main(){v=t;float cy=cos(ang.x),sy=sin(ang.x),cp=cos(ang.y),sp=sin(ang.y);
+vec3 a=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);vec3 r=vec3(a.x,a.y*cp-a.z*sp,a.y*sp+a.z*cp);
+float w=(cam-r.z)/cam;gl_Position=vec4((r.x*unit*zoom+pan.x*w)/half_.x,(r.y*unit*zoom-pan.y*w)/half_.y,-r.z*.5*w,w);}`;
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D tex,water;uniform float time,isbg;
+void main(){vec2 u=v;float m=0.;
+if(isbg>.5){m=texture2D(water,v).r;u+=m*vec2(sin(v.y*130.+time*2.2)*.0028,sin(v.x*90.+time*1.7)*.0022);}
+vec4 c=texture2D(tex,u);
+if(isbg>.5){c.rgb+=m*.22*pow(max(0.,sin(v.y*260.+v.x*90.-time*2.6)*sin(v.x*53.+time)),6.);
+ c.a*=smoothstep(0.,.045,v.y)*smoothstep(0.,.045,1.-v.y)*smoothstep(0.,.035,v.x)*smoothstep(0.,.035,1.-v.x);}
+gl_FragColor=c;}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s;}
+function tex(url){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);ok(t);};im.onerror=no;im.src=url;});}
+function mesh(verts,idx,t){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+ const e=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);return{b,e,n:idx.length,t};}
+async function init(){
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+ loc={};for(const n of['ang','half_','pan','unit','zoom','cam','tex','water','time','isbg'])loc[n]=gl.getUniformLocation(prog,n);
+ loc.p=gl.getAttribLocation(prog,'p');loc.t=gl.getAttribLocation(prog,'t');gl.enableVertexAttribArray(loc.p);gl.enableVertexAttribArray(loc.t);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ const [bg,water]=await Promise.all([tex(D.bg),tex(D.water)]);texW=water;
+ const g=D.grid,v=[],ix=[];
+ for(let j=0;j<=g;j++)for(let i=0;i<=g;i++){const px=Math.round(i/g*(N-1)),py=Math.round(j/g*(N-1));v.push(...P3(px,py,D.z[j*(g+1)+i]),i/g,j/g);}
+ for(let j=0;j<g;j++)for(let i=0;i<g;i++){const a=j*(g+1)+i,b=a+1,c=a+g+1,d=c+1;ix.push(a,c,b,b,c,d);}
+ meshBG=mesh(v,ix,bg);
+ document.body.dataset.ready='1';
+}
+function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2.5,devicePixelRatio||1);
+ cv.width=W*dpr;cv.height=H*dpr;unit=Math.min(W*1.12,H*.985)/2;}
+/* на весь Кремль: сдвиг влево, чтобы Спасская башня справа не обрезалась */
+const homeX=()=>Math.min(0,W/2-unit*.96);
+function draw(t){
+ if(!meshBG)return;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform2f(loc.ang,view.yaw,view.pitch);gl.uniform2f(loc.half_,W/2,H/2);gl.uniform2f(loc.pan,view.px,view.py);
+ gl.uniform1f(loc.unit,unit);gl.uniform1f(loc.zoom,view.zoom);gl.uniform1f(loc.cam,CAM);gl.uniform1f(loc.time,t);
+ gl.uniform1i(loc.tex,0);gl.uniform1i(loc.water,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texW);gl.activeTexture(gl.TEXTURE0);
+ const m=meshBG;gl.uniform1f(loc.isbg,1);gl.bindTexture(gl.TEXTURE_2D,m.t);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);
+ gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(loc.t,2,gl.FLOAT,false,20,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.e);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
+}
+const pins=ON_MAP.map(k=>{const e=document.createElement('div');e.className='pin';e.dataset.k=k;e.style.setProperty('--c',IT[k].c);e.innerHTML='<u></u><i></i>';$('#pins').appendChild(e);return{k,e};});
+const glints=[[1139,52,0],[905,92,1.3],[701,268,2.4],[287,322,3.1]].map(([x,y,d])=>{const e=document.createElement('div');e.className='glint';e.style.animationDelay=d+'s';$('#pins').appendChild(e);return{x,y,e};});
+function frame(ms){
+ const t=ms/1000;
+ if(idle&&!focused){goal.yaw=Math.sin(t*.55)*.14;goal.pitch=.06+Math.sin(t*.37)*.045;}
+ else if(!idle&&!down.size&&ms-lastTouch>9000&&!focused)idle=true;
+ const k=down.size?.45:.085;for(const a in view)view[a]+=(goal[a]-view[a])*k;
+ draw(t);
+ for(const p of pins){const it=IT[p.k],q=screen(it.pt[0],it.pt[1]);p.e.style.transform=`translate(${q[0]}px,${q[1]}px)`;p.e.classList.toggle('on',sel===p.k&&focused);}
+ for(const g of glints){const q=screen(g.x,g.y);g.e.style.left=q[0]+'px';g.e.style.top=q[1]+'px';}
+ requestAnimationFrame(frame);
+}
+
+/* ---------- палец и мышь ---------- */
+const down=new Map();let moved=0,pinch=0,start=null;
+function touched(){idle=false;lastTouch=performance.now();$('#hint').style.opacity=0;stopTour();}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);
+ const r=stage.getBoundingClientRect();down.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);
+ if(down.size===1){moved=0;start=performance.now();}touched();Object.assign(goal,view);});
+stage.addEventListener('pointermove',e=>{if(!down.has(e.pointerId))return;const r=stage.getBoundingClientRect(),n=[e.clientX-r.left,e.clientY-r.top],o=down.get(e.pointerId);
+ const dx=n[0]-o[0],dy=n[1]-o[1];down.set(e.pointerId,n);moved+=Math.abs(dx)+Math.abs(dy);lastTouch=performance.now();
+ if(down.size===2){const [a,b]=[...down.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if(pinch){goal.zoom=Math.min(3.2,Math.max(1,goal.zoom*d/pinch));}pinch=d;goal.px+=dx/2;goal.py+=dy/2;clampPan();$('#zoomout').style.display=goal.zoom>1.05?'block':'none';return;}
+ goal.yaw=Math.min(.36,Math.max(-.36,goal.yaw+dx*.006));goal.pitch=Math.min(.46,Math.max(-.28,goal.pitch+dy*.0045));goal.px+=dx*.6;clampPan();});
+function up(e){if(!down.has(e.pointerId))return;const q=down.get(e.pointerId);down.delete(e.pointerId);pinch=0;
+ if(e.type==='pointerup'&&!down.size&&moved<9&&performance.now()-start<600)tap(q[0],q[1]);}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();touched();goal.zoom=Math.min(3.2,Math.max(1,goal.zoom*(e.deltaY<0?1.12:.9)));clampPan();$('#zoomout').style.display=goal.zoom>1.05?'block':'none';},{passive:false});
+function clampPan(){const mx=Math.max(0,unit*goal.zoom-W/2),my=Math.max(0,unit*goal.zoom-H/2);goal.px=Math.max(-mx,Math.min(mx,goal.px));goal.py=Math.max(-my,Math.min(my,goal.py));}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+const SQUARE=[[712,1108],[1000,790],[1254,450],[1254,1254],[610,1254]];
+const CITY=[[0,370],[250,205],[640,160],[1080,215],[1254,330],[1254,450],[712,1108],[560,1140],[0,650]];
+function tap(x,y){
+ let best=null,bd=38;for(const k of ON_MAP){const it=IT[k],q=screen(it.pt[0],it.pt[1]),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=k;}}
+ if(!best)for(const id of['spas','ivan']){if(inPoly(x,y,D.hit[id].map(p=>screen(p[0],p[1])))){best=id;break;}}
+ if(!best){for(const [k,p] of[['plosh',SQUARE],['kreml',CITY]])if(inPoly(x,y,p.map(a=>screen(a[0],a[1])))){best=k;break;}}
+ if(best)focusOn(best);else whole();
+}
+function focusOn(k){
+ const it=IT[k];focused=true;idle=false;lastTouch=performance.now();$('#hint').style.opacity=0;show(k);
+ goal.yaw={kreml:.3,spas:-.32,ivan:-.18,plosh:-.28}[k];goal.pitch={kreml:.2,spas:.02,ivan:.04,plosh:.24}[k];goal.zoom={kreml:1.25,spas:1.65,ivan:1.8,plosh:1.5}[k];
+ const save=Object.assign({},view);Object.assign(view,goal);
+ const pt={kreml:[500,640],spas:[1140,330],ivan:[890,290],plosh:[1030,930]}[k],q=screenRaw(pt[0],pt[1]);Object.assign(view,save);
+ goal.px=-q[0]*goal.zoom;goal.py=-q[1]*goal.zoom;
+ if(k==='spas'){Object.assign(view,goal);const top=screen(1140,14)[1];Object.assign(view,save);if(top<12)goal.py+=12-top;}   // звезда целиком
+ clampPan();$('#zoomout').style.display='block';
+}
+function whole(){focused=false;idle=false;lastTouch=performance.now();Object.assign(goal,{zoom:1,px:homeX(),py:0,yaw:0,pitch:.06});$('#zoomout').style.display='none';}
+$('#zoomout').onclick=()=>{stopTour();whole();};
+
+/* ---------- панель и лента ---------- */
+function show(k){sel=k;const it=IT[k];$('#pn').textContent=it.n;$('#pf').textContent=it.f;$('#panel').style.setProperty('--c',it.c);
+ const m=$('#more');m.style.display=(k==='kreml'||k==='spas')?'block':'none';m.textContent=k==='spas'?'Башня крупно':'▶ О Кремле';
+ document.querySelectorAll('#strip button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ const b=$(`#strip [data-k="${k}"]`);if(b)$('#strip').scrollTo({left:b.offsetLeft-$('#strip').clientWidth/2+43,behavior:'smooth'});}
+$('#more').onclick=()=>{if(sel==='spas'){stopTour();openCard('spas');}else play('i/kreml.mp3');};
+for(const k of['kreml','spas','ivan','plosh','vasilij','gerb','bolshoj','hhs','dolg','tretyak','zaryad']){
+ const it=IT[k],b=document.createElement('button');b.dataset.k=k;
+ b.innerHTML=(it.th||it.img?`<img src="${it.th||it.img}" alt="" draggable="false">`:'')+`<span>${it.s}</span>`;
+ if(!it.th&&!it.img)b.className='txt';
+ b.onclick=()=>{stopTour();if(ON_MAP.includes(k))focusOn(k);else{show(k);openCard(k);}};
+ $('#strip').appendChild(b);
+}
+
+const strip=$('#strip'),chl=$('.chmore.l'),chr=$('.chmore.r');
+function arrows(){chl.classList.toggle('off',strip.scrollLeft<8);chr.classList.toggle('off',strip.scrollLeft>strip.scrollWidth-strip.clientWidth-8);}
+chl.onclick=()=>strip.scrollBy({left:-strip.clientWidth*.7,behavior:'smooth'});
+chr.onclick=()=>strip.scrollBy({left:strip.clientWidth*.7,behavior:'smooth'});
+strip.addEventListener('scroll',arrows,{passive:true});addEventListener('resize',arrows);arrows();
+
+/* ---------- голос ---------- */
+const au=$('#au'),bv=$('#bvoice');
+function play(src){au.src=src;au.play().catch(()=>{});}
+au.onplay=()=>{bv.textContent='❚❚ Пауза';bv.classList.add('on');};
+au.onpause=au.onended=()=>{bv.textContent='▶ Слушать';bv.classList.remove('on');};
+bv.onclick=()=>{if(!au.paused)au.pause();else play('i/moskva.m4a');};
+
+/* ---------- экскурсия ---------- */
+let tour=null;
+function stopTour(){if(tour){clearTimeout(tour);tour=null;$('#btour').classList.remove('on');$('#btour').textContent='Экскурсия';}}
+$('#btour').onclick=()=>{if(tour){stopTour();whole();return;}
+ $('#btour').classList.add('on');$('#btour').textContent='■ Стоп';const way=['kreml','spas','ivan','plosh'];let i=0;
+ const step=()=>{if(i===way.length){stopTour();whole();idle=true;return;}focusOn(way[i++]);tour=setTimeout(step,3800);};step();};
+
+/* ---------- крупная объёмная наклейка ---------- */
+let cur=null,ang={x:-6,y:0},vel=0,sdrag=null,st=null,anim=0;
+const turnY=y=>Math.max(-32,Math.min(32,y));       // наклейка плоская – дальше не поворачиваем
+function openCard(k){
+ cur=k;const it=IT[k],box=$('#v3d');au.pause();$('#card').classList.add('on');
+ $('#ci').style.setProperty('--c',it.c);$('#ci b').textContent=it.n;$('#ci span').textContent=it.f;
+ box.innerHTML='';st=null;cancelAnimationFrame(anim);
+ $('#card').classList.toggle('words',!it.img);      // без картинки открывается только текст
+ if(!it.img)return;
+ st=document.createElement('div');st.id='st';box.appendChild(st);const im=new Image();
+ im.onload=()=>{const r=box.getBoundingClientRect(),s=Math.min(r.width*.86/im.width,r.height*.9/im.height),w=im.width*s,h=im.height*s;
+  Object.assign(st.style,{width:w+'px',height:h+'px',marginLeft:-w/2+'px',marginTop:-h/2+'px'});
+  for(let i=0;i<9;i++){const c=im.cloneNode();c.draggable=false;c.alt='';
+   c.style.transform=`translateZ(${(i-8)*1.6}px)`;
+   if(i<8)c.style.filter=i?'brightness(0) invert(.86)':'brightness(0) invert(.97)';else{c.style.backfaceVisibility='hidden';c.style.webkitBackfaceVisibility='hidden';}
+   st.appendChild(c);}
+  st.style.transform=`rotateX(${ang.x}deg) rotateY(${ang.y}deg)`;};
+ im.src=it.img;ang={x:-6,y:-28};vel=0;
+ const loop=()=>{if(!st||!$('#card').classList.contains('on'))return;if(!sdrag){ang.y=turnY(ang.y+vel);vel*=.94;ang.y+=(Math.sin(performance.now()/900)*16-ang.y)*.035;ang.x+=(-6-ang.x)*.03;}
+  st.style.transform=`rotateX(${ang.x}deg) rotateY(${ang.y}deg)`;anim=requestAnimationFrame(loop);};loop();
+}
+const v3d=$('#v3d');
+v3d.addEventListener('pointerdown',e=>{if(!st)return;v3d.setPointerCapture(e.pointerId);sdrag=[e.clientX,e.clientY];vel=0;});
+v3d.addEventListener('pointermove',e=>{if(!sdrag)return;const dx=e.clientX-sdrag[0],dy=e.clientY-sdrag[1];sdrag=[e.clientX,e.clientY];ang.y=turnY(ang.y+dx*.7);ang.x=Math.max(-25,Math.min(25,ang.x-dy*.4));vel=dx*.5;});
+v3d.addEventListener('pointerup',()=>sdrag=null);v3d.addEventListener('pointercancel',()=>sdrag=null);
+function turn(d){const i=(CARDS.indexOf(cur)+d+CARDS.length)%CARDS.length;openCard(CARDS[i]);show(CARDS[i]);}
+$('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
+$('#card .x').onclick=()=>{$('#card').classList.remove('on');$('#v3d').innerHTML='';st=null;};
+
+/* ---------- посчитай башни: места башен – как в плане на странице ---------- */
+const A=[620,1192],B=[1196,202],C=[58,202],side=(a,b,i,k)=>[a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k];
+const TW=[];
+for(let i=0;i<7;i++)TW.push({p:side(A,B,i,7),sp:i===4});
+for(let i=0;i<6;i++)TW.push({p:side(B,C,i,6)});
+const k0=side(B,C,2,6);TW.push({p:[k0[0],k0[1]-3.6/35.4*1254],kut:1});
+for(let i=0;i<6;i++)TW.push({p:side(C,A,i,6)});
+const plan=$('#plan');let count=0,tracing=false;
+function mk(cls,x,y,html){const e=document.createElement('div');e.className=cls;e.style.left=x/12.54+'%';e.style.top=y/12.54+'%';if(html)e.innerHTML=html;plan.appendChild(e);return e;}
+{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 1254 1254');s.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+ s.innerHTML=`<line x1="${k0[0]}" y1="${k0[1]}" x2="${k0[0]}" y2="${k0[1]-110}" stroke="#8a1c14" stroke-width="22"/>`;plan.appendChild(s);}
+TW.forEach(t=>t.e=mk('tw'+(t.sp?' sp':''),t.p[0],t.p[1]));
+const sp=TW.find(t=>t.sp);
+mk('lb',sp.p[0]-365,sp.p[1]-40,'Спасская');mk('lb',890,930,'Красная<br>площадь').style.color='#8a1c14';
+function reset(){count=0;TW.forEach(t=>{t.ok=false;t.e.classList.remove('ok');t.e.textContent='';});$('#cnt').textContent='0';$('#cntt').textContent='Веди пальцем по кружкам!';}
+function hit(x,y){for(const t of TW){if(t.ok)continue;const r=t.e.getBoundingClientRect();
+  if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<Math.max(20,r.width*.8)){t.ok=true;t.e.classList.add('ok');t.e.textContent=++count;$('#cnt').textContent=count;
+   if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(12);
+   $('#cntt').textContent=count===20?'Все 20 башен Кремля! Молодец!':t.sp?'Это Спасская башня – главные ворота!':'Веди дальше!';}}}
+let last=null;
+plan.addEventListener('pointerdown',e=>{plan.setPointerCapture(e.pointerId);tracing=true;last=[e.clientX,e.clientY];hit(...last);e.preventDefault();});
+plan.addEventListener('pointermove',e=>{if(!tracing)return;const n=[e.clientX,e.clientY],d=Math.hypot(n[0]-last[0],n[1]-last[1]),m=Math.ceil(d/10)||1;
+ for(let i=1;i<=m;i++)hit(last[0]+(n[0]-last[0])*i/m,last[1]+(n[1]-last[1])*i/m);last=n;});
+plan.addEventListener('pointerup',()=>tracing=false);plan.addEventListener('pointercancel',()=>tracing=false);
+$('#bt20').onclick=()=>{stopTour();au.pause();reset();$('#bashni').classList.add('on');};
+$('#bashni .x').onclick=()=>$('#bashni').classList.remove('on');
+$('#again').onclick=reset;
+
+addEventListener('resize',()=>{resize();whole();idle=true;});
+resize();view.px=goal.px=homeX();
+if(gl)init().then(()=>requestAnimationFrame(frame)).catch(e=>{console.error(e);fallback();});else fallback();
+function fallback(){cv.style.display='none';$('#pins').style.display='none';$('#hint').style.display='none';const d=document.createElement('div');d.id='nogl';d.style.display='flex';d.innerHTML=`<img src="${D.bg}" alt="Московский Кремль">`;stage.appendChild(d);}
+</script>
+</body>
+</html>

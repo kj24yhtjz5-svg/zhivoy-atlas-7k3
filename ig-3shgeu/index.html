@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Человек в разрезе</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+<header><h1>ЧЕЛОВЕК В РАЗРЕЗЕ</h1><small>Окружающий мир, 2–3 класс</small></header>
+<main id="stage"><canvas id="gl" aria-label="объёмная модель человека"></canvas>
+<div id="mini" hidden><span>где это</span></div><button id="home" aria-label="показать целиком">⟲</button>
+<div id="load">Собираю человека…</div></main>
+<div id="cutrow"><label for="cut">РАЗРЕЗ</label><input id="cut" type="range" min="0" max="100" value="0"></div>
+<section id="card" class="empty"><div id="ctext"><h2 id="cname"></h2><p id="cfact"></p></div><div id="cbtn"></div></section>
+<nav id="tabs">
+<button data-l="body">Тело</button>
+<button data-l="skeleton">Скелет</button>
+<button data-l="organs">Органы</button>
+<button data-l="path" class="food">Путь еды</button>
+</nav>
+<footer><div class="vm">– ◆ Карточки от Вадима ◆ –</div>
+<button id="about">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International · HuBMAP HRA, CC BY 4.0 · изменено · подробнее</button></footer>
+<div id="src" hidden><div>
+<h3>Из чего сделана модель</h3>
+<p><b>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</b><br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html</a><br>Тело, скелет, мозг, печень, желудок, кишечник, пищевод, рот, нёбо, носовая полость, глотка, гортань, трахея и бронхи, крупные сосуды у сердца.</p>
+<p><b>Лёгкие:</b> HuBMAP Human Reference Atlas, 3D Reference Organ for Lung, Male, v1.4. Авторы модели: Kristen Browne, Heidi Schlehlein. CC BY 4.0.<br><a href="https://purl.humanatlas.io/ref-organ/lung-male/v1.4" target="_blank" rel="noopener">purl.humanatlas.io/ref-organ/lung-male/v1.4</a></p>
+<p><b>Сердце:</b> HuBMAP Human Reference Atlas, 3D Reference Organ for Heart, Male, v1.3. Автор модели: Kristen Browne. CC BY 4.0.<br><a href="https://purl.humanatlas.io/ref-organ/heart-male/v1.3" target="_blank" rel="noopener">purl.humanatlas.io/ref-organ/heart-male/v1.3</a></p>
+<p>Лицензия: <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0</a></p>
+<p><b>Что изменено:</b> модели упрощены и раскрашены; оболочка тела сделана гладкой, как у манекена; лёгкие и сердце подогнаны по месту и размеру; лёгкие, печень, мозг и язык объединены в цельные формы, лёгкие снизу подрезаны; глотка сделана гладкой трубкой по размерам мышц-сжимателей; перегородка носа укорочена внутри лица; стенка желудка построена для разреза; у сердца убраны мелкие клапаны, достроена задняя стенка за отверстиями и соединены отрезки аорты; концы мелких бронхов укорочены. Это учебная схема, а не медицинский атлас.</p>
+<p>Показ: three.js, © three.js authors, лицензия MIT.</p>
+<p>Названия и факты – по страницам атласа «Окружающий мир», 2–3 класс.</p>
+<em>нажми, чтобы закрыть</em>
+</div></div>
+</div>
+<script src="models.js"></script>
+<script src="path.js"></script>
+<script src="app.js"></script>
+</body></html>

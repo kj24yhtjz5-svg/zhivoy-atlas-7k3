@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Равнины и горы России – 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="sub">Атлас · Окружающий мир, 4 кл. · учебник, ч. 1, с. 44–47</div>
+    <h1>РАВНИНЫ И ГОРЫ РОССИИ</h1>
+  </header>
+
+  <main id="stage">
+    <canvas id="gl" aria-label="Объёмная карта России. Веди пальцем, чтобы крутить."></canvas>
+    <svg id="lines"></svg>
+    <div id="labels"></div>
+    <div id="badge">высота увеличена в <b id="ex">45</b> раз</div>
+    <div id="load">Горы поднимаются…</div>
+  </main>
+
+  <section id="panel">
+    <div id="card" aria-live="polite">
+      <div id="hint"><i class="finger"></i><div><b>Веди пальцем – крути карту!</b><br>Двумя пальцами – ближе. Коснись горы.</div></div>
+      <div id="info" hidden><div id="name"></div><div id="fact"></div></div>
+    </div>
+    <nav id="nums" aria-label="Равнины и горы по номерам"></nav>
+    <div id="btns">
+      <button id="bTour" type="button">▶ Облёт</button>
+      <button id="bHome" type="button">Вся Россия</button>
+      <button id="bRise" type="button">Опустить горы</button>
+    </div>
+    <div id="remember"><b>Запомни!</b> Россия – страна огромных равнин и величественных гор.</div>
+    <footer>
+      <div class="vm">– ◆ Карточки от Вадима ◆ –</div>
+      <button id="bSrc" type="button">Рельеф: Terrain Tiles (Mapzen; USGS, NOAA) · карта: Natural Earth · <u>источники</u></button>
+    </footer>
+  </section>
+</div>
+
+<div id="src" hidden>
+  <div class="box">
+    <h2>Источники данных</h2>
+    <p><b>Рельеф:</b> Terrain Tiles (набор открытых данных на AWS, Mapzen).</p>
+    <ul>
+      <li>SRTM, GMTED2010 and 3DEP data courtesy of the U.S. Geological Survey.</li>
+      <li>ETOPO1: DOC/NOAA/NESDIS/NCEI – National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce. U.S. Government material, not subject to copyright protection within the United States.</li>
+      <li>ArcticDEM: DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736.</li>
+      <li>Produced using Copernicus data and information funded by the European Union – EU-DEM layers.</li>
+    </ul>
+    <p><b>Границы, реки, озёра:</b> Natural Earth (общественное достояние).</p>
+    <p>Высота на карте увеличена, чтобы горы было видно. Рельеф сглажен, поэтому вершины чуть ниже настоящих.</p>
+    <button id="bClose" type="button">Закрыть</button>
+  </div>
+</div>
+
+<noscript>Нужен включённый JavaScript.</noscript>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

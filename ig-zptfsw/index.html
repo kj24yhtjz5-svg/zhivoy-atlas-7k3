@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Пятёркин: Африка</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>:root{--bg:#b5611c;--card:radial-gradient(circle at 50% 30%,#ffe49a,#e8912b 55%,#7a3a0c)}</style>
+</head><body>
+<div id="app">
+<header><h1>АФРИКА<small>Окружающий мир, 2&nbsp;кл. · учебник, ч.&nbsp;2, с.&nbsp;118</small></h1><button id="bglobe" aria-label="Открыть глобус">🌍</button><button id="bzap">Запомни!</button></header>
+<main id="scene"><div id="world"></div>
+<div id="pos"><i></i></div>
+<div id="hint" class="h"><i></i>веди пальцем<br>и нажми на зверя</div>
+</main>
+<footer><div id="chips"></div><div class="sm"><span>Открыто: <b id="count"></b></span><span>– ◆ Карточки от Вадима ◆ –</span></div></footer>
+<section id="card" hidden>
+<div id="stage"><div id="ground"></div><canvas id="gl" aria-label="объёмная фигура"></canvas><div id="flat"></div></div>
+<div id="tip"></div>
+<div id="txt"><h2 id="cname"></h2><p id="cfact"></p><p id="cnote"></p>
+<div id="btns"><button id="bsnd">▶ Голос</button><button id="bmore"></button><button id="back">✕ Назад</button></div></div>
+</section>
+<div id="zap" hidden><div><b>ЗАПОМНИ!</b><br>В Африке есть самая большая пустыня на свете&nbsp;– Сахара, густые тропические леса, бескрайние травянистые равнины&nbsp;– саванны.<em>нажми, чтобы закрыть</em></div></div>
+<audio id="au" preload="auto"></audio>
+<section id="globe" hidden>
+<h2>ГДЕ НА ЗЕМЛЕ<br>АФРИКА?</h2>
+<div class="gsay"></div>
+<div class="gbox"><div class="gwrap"><canvas aria-label="глобус"></canvas></div></div>
+<button class="gskip">Сразу в саванну ›</button>
+<small>– ◆ Карточки от Вадима ◆ – · карта: Natural Earth</small>
+</section>
+</div>
+<script src="data.js"></script>
+<script>
+window.PAGE = {
+ "world": {
+  "w": 3951,
+  "h": 1000
+ },
+ "viewH": 1000,
+ "axis": "x",
+ "start": {
+  "x": 1760,
+  "y": 500
+ },
+ "bg": [
+  {
+   "src": "img/bg0.webp",
+   "x": 0.0,
+   "y": 0,
+   "w": 1038.28,
+   "h": 1000
+  },
+  {
+   "src": "img/bg1.webp",
+   "x": 1036.68,
+   "y": 0,
+   "w": 1038.28,
+   "h": 1000
+  },
+  {
+   "src": "img/bg2.webp",
+   "x": 2073.37,
+   "y": 0,
+   "w": 1038.28,
+   "h": 1000
+  },
+  {
+   "src": "img/bg3.webp",
+   "x": 3110.05,
+   "y": 0,
+   "w": 840.51,
+   "h": 1000
+  }
+ ],
+ "fg": [
+  {
+   "src": "img/tuft.webp",
+   "x": 330,
+   "y": 1052,
+   "w": 170,
+   "h": 124,
+   "p": 1.15,
+   "flip": false
+  },
+  {
+   "src": "img/tuft.webp",
+   "x": 1900,
+   "y": 1050,
+   "w": 210,
+   "h": 153,
+   "p": 1.15,
+   "flip": true
+  },
+  {
+   "src": "img/tuft.webp",
+   "x": 2390,
+   "y": 1055,
+   "w": 160,
+   "h": 116,
+   "p": 1.15,
+   "flip": false
+  },
+  {
+   "src": "img/tuft.webp",
+   "x": 3140,
+   "y": 1048,
+   "w": 190,
+   "h": 138,
+   "p": 1.15,
+   "flip": true
+  },
+  {
+   "src": "img/tuft.webp",
+   "x": 3850,
+   "y": 1060,
+   "w": 230,
+   "h": 167,
+   "p": 1.15,
+   "flip": false
+  }
+ ],
+ "items": [
+  {
+   "id": "zhiraf",
+   "kind": "animal",
+   "name": "ЖИРАФ",
+   "fact": "высокий, с длинной шеей",
+   "tex": "zhiraf",
+   "color": "#8a4b1c",
+   "p": 1.0,
+   "spin": true,
+   "note": "Сосчитай, сколько мальчиков твоего роста помещается от копыт до макушки жирафа.",
+   "x": 1800,
+   "y": 850,
+   "h": 545,
+   "label": {
+    "x": 1800,
+    "y": 856
+   }
+  },
+  {
+   "id": "zebra",
+   "kind": "animal",
+   "name": "ЗЕБРА",
+   "fact": "в чёрно-белую полоску",
+   "tex": "zebra",
+   "color": "#222222",
+   "p": 1.0,
+   "spin": false,
+   "x": 2150,
+   "y": 935,
+   "h": 280,
+   "label": {
+    "x": 2150,
+    "y": 941
+   }
+  },
+  {
+   "id": "slon",
+   "kind": "animal",
+   "name": "СЛОН",
+   "fact": "крупный зверь саванны",
+   "tex": "slon",
+   "color": "#4a5260",
+   "p": 1.0,
+   "spin": false,
+   "x": 2370,
+   "y": 668,
+   "h": 325,
+   "label": {
+    "x": 2370,
+    "y": 674
+   },
+   "snd": "zv/slon.mp3"
+  },
+  {
+   "id": "begemot",
+   "kind": "animal",
+   "name": "БЕГЕМОТ",
+   "fact": "любит сидеть в воде",
+   "tex": "begemot",
+   "color": "#7b2fa8",
+   "p": 1.0,
+   "spin": false,
+   "noShadow": true,
+   "x": 3385,
+   "y": 776,
+   "h": 215,
+   "label": {
+    "x": 3385,
+    "y": 782
+   }
+  },
+  {
+   "id": "nosorog",
+   "kind": "animal",
+   "name": "НОСОРОГ",
+   "fact": "с рогами на носу",
+   "tex": "nosorog",
+   "color": "#4a5260",
+   "p": 1.0,
+   "spin": false,
+   "x": 2590,
+   "y": 930,
+   "h": 255,
+   "label": {
+    "x": 2590,
+    "y": 936
+   }
+  },
+  {
+   "id": "lev",
+   "kind": "animal",
+   "name": "ЛЕВ",
+   "fact": "хищник саванны",
+   "tex": "lev",
+   "color": "#e0600f",
+   "p": 1.0,
+   "spin": false,
+   "x": 2865,
+   "y": 712,
+   "h": 285,
+   "label": {
+    "x": 2865,
+    "y": 718
+   },
+   "snd": "zv/lev.mp3"
+  },
+  {
+   "id": "krok",
+   "kind": "animal",
+   "name": "КРОКОДИЛ",
+   "fact": "живёт в реке",
+   "tex": "krok",
+   "color": "#2e8b3d",
+   "p": 1.0,
+   "spin": false,
+   "noShadow": true,
+   "x": 3600,
+   "y": 935,
+   "h": 215,
+   "label": {
+    "x": 3600,
+    "y": 941
+   }
+  },
+  {
+   "id": "nil",
+   "kind": "place",
+   "name": "РЕКА НИЛ",
+   "chip": "Река Нил",
+   "fact": "одна из самых длинных рек мира",
+   "color": "#2152b5",
+   "p": 1,
+   "pic": "img/nil.webp",
+   "thumb": "img/nil.webp",
+   "dot": {
+    "x": 1285,
+    "y": 805
+   },
+   "label": {
+    "x": 1285,
+    "y": 862
+   },
+   "focus": {
+    "x": 1300,
+    "y": 600
+   }
+  },
+  {
+   "id": "piramidy",
+   "kind": "place",
+   "name": "ПИРАМИДЫ",
+   "chip": "Пирамиды",
+   "fact": "Египет; построены в древности",
+   "color": "#a86d00",
+   "p": 1,
+   "pic": "img/piramidy.webp",
+   "thumb": "img/piramidy.webp",
+   "dot": {
+    "x": 830,
+    "y": 530
+   },
+   "label": {
+    "x": 830,
+    "y": 215
+   },
+   "focus": {
+    "x": 830,
+    "y": 500
+   }
+  },
+  {
+   "id": "sahara",
+   "kind": "place",
+   "name": "САХАРА",
+   "chip": "Сахара",
+   "fact": "самая большая пустыня",
+   "color": "#e0600f",
+   "p": 1,
+   "pic": "img/sahara.webp",
+   "thumb": "img/sahara.webp",
+   "dot": {
+    "x": 290,
+    "y": 600
+   },
+   "label": {
+    "x": 290,
+    "y": 360
+   },
+   "focus": {
+    "x": 330,
+    "y": 500
+   }
+  },
+  {
+   "id": "karta",
+   "kind": "map",
+   "name": "АФРИКА",
+   "chip": "Карта",
+   "fact": "нажми на точку – узнаешь, что там",
+   "color": "#13756b",
+   "thumb": "img/map.webp"
+  }
+ ],
+ "boys": {
+  "tex": "malchik",
+  "of": "zhiraf",
+  "max": 4,
+  "x": 1565,
+  "y": 850,
+  "p": 1.0,
+  "text": "Сосчитай, сколько мальчиков твоего роста помещается от копыт до макушки жирафа.",
+  "sign": {
+   "x": 1760,
+   "y": 58,
+   "w": 500
+  }
+ },
+ "map": {
+  "src": "img/map.webp",
+  "w": 1772,
+  "h": 1788,
+  "river": "M1213,165 L1211,200 L1243,311 L1220,396 L1197,467 L1275,498 L1241,547 L1222,689 L1220,816 L1252,861",
+  "marks": [
+   {
+    "label": "САХАРА",
+    "name": "САХАРА",
+    "fact": "самая большая пустыня",
+    "color": "#8a3c00",
+    "x": 680,
+    "y": 384,
+    "tx": 680,
+    "ty": 404,
+    "noDot": true,
+    "more": {
+     "id": "sahara",
+     "text": "Посмотреть"
+    }
+   },
+   {
+    "label": "Египет",
+    "name": "ПИРАМИДЫ",
+    "fact": "Египет; построены в древности",
+    "color": "#a3140f",
+    "x": 1115,
+    "y": 274,
+    "tx": 1060,
+    "ty": 294,
+    "anchor": "end",
+    "more": {
+     "id": "piramidy",
+     "text": "Посмотреть"
+    }
+   },
+   {
+    "label": "Нил",
+    "name": "РЕКА НИЛ",
+    "fact": "одна из самых длинных рек мира",
+    "color": "#1450c8",
+    "x": 1241,
+    "y": 547,
+    "tx": 1296,
+    "ty": 567,
+    "anchor": "start",
+    "more": {
+     "id": "nil",
+     "text": "Посмотреть"
+    }
+   }
+  ]
+ },
+ "globe": {
+  "here": 2,
+  "acc": "Африку",
+  "other": {
+   "id": 4,
+   "url": "../2-17/index.html"
+  }
+ }
+};
+</script>
+<script src="engine.js"></script>
+<script src="globe.js"></script>
+</body></html>

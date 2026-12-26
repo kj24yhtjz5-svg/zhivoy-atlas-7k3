@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Правила друзей природы</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#e4f0fb;font-family:Arial,Helvetica,sans-serif;color:#1d1d1d}
+body{overscroll-behavior:none}
+#app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:#e4f0fb}
+header{background:#2152b5;color:#fff;border-bottom:4px solid #f2a51a;text-align:center;padding:6px 4px 5px;flex:none}
+header small{display:block;font-size:11px;color:#dfe8ff}
+header h1{font-size:clamp(16px,4.8vw,22px);letter-spacing:.3px;white-space:nowrap}
+#stage{flex:1;position:relative;min-height:0;touch-action:none;cursor:grab;overflow:hidden;background:linear-gradient(#5fb6f2,#d9f2ff 16%,#8fce55 24%,#5c9e2e)}
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;border:2px solid var(--c);border-radius:16px;font-weight:bold;font-size:15px;color:var(--c);padding:3px 10px 3px 3px;box-shadow:0 2px 7px rgba(0,0,0,.4);display:none}
+.tag i{font-style:normal;display:inline-block;width:23px;height:23px;line-height:23px;border-radius:50%;background:var(--c);color:#fff;text-align:center;margin-right:5px;font-size:14px}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2e8b3d;color:#fff;border:2px solid #fff;border-radius:22px;padding:9px 16px 9px 44px;font-weight:bold;font-size:15px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:opacity .4s}
+#hint b{position:absolute;left:16px;top:50%;width:17px;height:17px;margin-top:-4px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.35);animation:sw 1.5s ease-in-out infinite}
+@keyframes sw{0%,15%{transform:translateY(7px);opacity:1}80%{transform:translateY(-13px);opacity:.5}100%{transform:translateY(7px);opacity:1}}
+#way{position:absolute;right:7px;top:58px;bottom:14px;width:9px;border-radius:6px;background:rgba(255,255,255,.55);pointer-events:none}
+#way i{position:absolute;left:-4px;width:17px;height:17px;border-radius:50%;background:#ff7b2c;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);margin-bottom:-8px}
+#walk{position:absolute;left:10px;bottom:10px;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:#ff7b2c;color:#fff;font-size:26px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+#panel{flex:none;margin:6px 8px 0;background:#fff;border-radius:14px;border-left:8px solid var(--c,#2e8b3d);height:58px;padding:4px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+#panel .tx{flex:1;text-align:center}
+#panel b{display:block;font-size:17px;color:var(--c,#2e8b3d);line-height:1.15}
+#panel span{display:block;font-size:14px;line-height:1.2;margin-top:2px}
+#panel button{flex:none;border:0;border-radius:18px;background:var(--c,#2e8b3d);color:#fff;font-weight:bold;font-size:15px;padding:10px 12px;display:none}
+#chips{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px 8px 0}
+#chips button{border:3px solid transparent;border-radius:12px;background:#fff;font-weight:bold;font-size:11px;padding:2px 1px 3px;display:flex;flex-direction:column;align-items:center;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.18);color:#1d1d1d}
+#chips img{width:100%;height:44px;object-fit:contain;pointer-events:none}
+#chips i{position:absolute;left:-3px;top:-3px;width:19px;height:19px;line-height:19px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-size:12px}
+#chips button.on{border-color:var(--c);background:#fff7e8}
+#chips button.seen::after{content:"✔";position:absolute;right:-3px;top:-3px;width:19px;height:19px;line-height:19px;border-radius:50%;background:#2e8b3d;color:#fff;font-size:12px}
+.pod{flex:none;margin:6px 8px 0;background:#e9f7f4;border:2px solid #13756b;border-radius:13px;display:flex;align-items:center;gap:8px;padding:0 8px 0 9px;height:58px}
+.pod img{height:50px;align-self:flex-end;flex:none}
+.pod div{flex:1;text-align:center;font-size:14px;font-weight:bold;line-height:1.2}
+footer{flex:none;text-align:center;padding:12px 8px calc(5px + env(safe-area-inset-bottom))}
+.zp{position:relative;background:#fbe1e4;border:2px solid #c62828;border-radius:12px;font-size:13.5px;font-weight:bold;padding:9px 6px 5px;line-height:1.2}
+.zp i{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-style:normal;background:#c62828;color:#fff;font-size:12px;border-radius:8px;padding:1px 10px}
+.wm{font-size:10px;color:#555;margin-top:3px}
+.ov{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;color:#fff;background:radial-gradient(circle at 50% 36%,#8fd35a,#1f6a2c 62%,#0e3a18);padding-bottom:env(safe-area-inset-bottom)}
+.ov.on{display:flex}
+.ov .x{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#1b3d8f;font-size:24px;font-weight:bold;z-index:5}
+#v3d{width:100%;max-width:520px;flex:1;min-height:0;position:relative;touch-action:none;perspective:900px;cursor:grab;margin-top:54px}
+#st{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#st img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.tip{font-size:14px;color:#fff3a6;font-weight:bold;padding:4px 0 8px}
+.card{width:calc(100% - 20px);max-width:500px;background:#fff;color:#1d1d1d;border-radius:18px;border-top:8px solid var(--c);padding:9px 12px 12px;margin-bottom:8px}
+.card b{display:block;font-size:24px;color:var(--c);line-height:1.15;text-align:center}
+.card p{display:flex;gap:9px;align-items:center;font-size:18px;line-height:1.25;margin-top:8px}
+.card p i{flex:none;width:28px;height:28px;line-height:28px;border-radius:50%;text-align:center;font-style:normal;color:#fff;font-size:15px}
+.nav{display:flex;gap:10px;margin-bottom:12px}
+.nav button{border:0;border-radius:22px;background:#ffd23f;color:#1b3d8f;font-weight:bold;font-size:16px;padding:10px 22px}
+.card .pk{margin-top:9px;background:#e9f7f4;border:2px solid #13756b;border-radius:12px;padding:6px 8px;font-size:15px;font-weight:bold;text-align:center;line-height:1.25}
+/* низкий экран (телефон с панелями браузера) – больше места лесу; подсказка есть в карточках гнезда и птенца */
+@media (max-height:720px){
+ header{padding:3px 4px}
+ .pod{display:none}
+ #panel{height:50px;margin-top:4px}
+ #panel b{font-size:15px}#panel span{font-size:12.5px}
+ #chips{padding-top:4px}#chips img{height:34px}
+ footer{padding-top:11px}
+ .zp{font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><small>Атлас · Окружающий мир, 3 кл. · учебник, ч. 1, с. 105–106</small><h1>ПРАВИЛА ДРУЗЕЙ ПРИРОДЫ</h1></header>
+ <div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="tags"></div>
+  <div id="hint"><b></b>Веди пальцем вверх – иди по тропе!</div>
+  <div id="way"><i></i></div>
+  <button id="walk" aria-label="идти вперёд">▲</button>
+ </div>
+ <div id="panel"><div class="tx"><b id="pn"></b><span id="pf"></span></div><button id="more">Крупно</button></div>
+ <div id="chips"></div>
+ <div class="pod"><img src="i/podskazkin.webp" alt=""><div>Увидел гнездо или птенца – убери руки за спину и отойди.</div></div>
+ <footer><div class="zp"><i>ЗАПОМНИ!</i>Не будем ловить и уносить домой здоровых птенцов и детёнышей зверей.</div><div class="wm">– ◆ Карточки от Вадима ◆ –</div></footer>
+</div>
+
+<div class="ov" id="card">
+ <button class="x" aria-label="закрыть">✕</button>
+ <div id="v3d"></div>
+ <div class="card" id="ci"></div>
+ <div class="nav"><button id="prev">◀ Назад</button><button id="next">Дальше ▶</button></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* названия и правила – только из текста страницы 3-21; u, v – место на картинке тропинки (пиксели 1254×1254), h – высота */
+const ST=[
+ {k:'korm',n:'КОРМУШКА',c:'#13756b',u:820,v:880,h:1.9,ok:'Зимой подкармливай птиц',no:'Шуметь: птицы тревожатся'},
+ {k:'domik',n:'ДОМИК',c:'#2152b5',u:215,v:735,h:2.35,ok:'Весной вместе со взрослыми сделай домик для птиц',no:''},
+ {k:'gnezdo',n:'ГНЕЗДО',c:'#8a4b1c',u:425,v:565,h:1.75,ok:'Не подходи близко: по твоим следам могут прийти хищники',no:'Трогать: птицы могут покинуть гнездо'},
+ {k:'sobaka',n:'СОБАКА',c:'#e0600f',u:930,v:390,h:2.05,ok:'Весной и в начале лета в лесу и парке – на поводке, поводок держит хозяин',no:'Отпускать: она может поймать птенцов и детёнышей зверей'},
+ {k:'ptenec',n:'ПТЕНЕЦ',c:'#7b2fa8',u:400,v:195,h:1.55,ok:'Оставь: о нём позаботятся взрослые птицы',no:'Уносить здорового птенца домой'}];
+/* середина тропинки на картинке: [v, u] */
+const PATH=[[30,690],[60,640],[110,610],[150,655],[190,640],[220,565],[270,500],[310,500],[350,560],[400,640],[450,700],[540,720],[590,660],[640,560],[690,470],[740,400],[800,390],[850,440],[920,520],[1000,590],[1090,645],[1180,650],[1300,640]];
+const SC=[['bereza',-60,1010,4.4],['derevo',-90,720,3.9],['el',0,430,3.7],['bereza',80,260,3.8],['dub',60,60,4.3],['el',-140,1190,3.5],['bereza',15,640,4.1],
+ ['dub',1310,640,4.7],['el',1210,170,3.7],['bereza',1180,990,4.2],['derevo',1320,330,3.9],['el',1290,1180,3.5],['bereza',990,160,3.6],['el',235,330,2.9],
+ ['oreshnik',885,640,1.5],['oreshnik',890,215,1.5],['oreshnik',170,390,1.4],['oreshnik',1100,520,1.6],['oreshnik',120,900,1.5],['oreshnik',930,1060,1.3],
+ ['moh',800,1040,.75],['moh',190,520,.7],['moh',850,480,.65],['moh',300,300,.55],
+ ['cvety',785,745,.8],['cvety',310,1040,.85],['cvety',800,300,.7],['cvety',520,130,.7],['cvety',975,860,.6],['cvety',225,625,.65]];
+{const k=['el','dub','bereza','derevo','el','bereza'];let i=0;
+ for(let u=-900;u<=2200;u+=165,i++)SC.push([k[i%6],u,-150-(i%3)*110,4.3+(i%4)*.45]);
+ for(let u=-820;u<=2200;u+=240,i++)SC.push([k[(i+2)%6],u,-520-(i%2)*120,5.4+(i%3)*.5]);}
+
+const L=window.L,stage=$('#stage'),cv=$('#gl'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true});
+const V0=1080,V1=175,CAMH=3.7,BACK=540,PITCH=.46;
+let W=0,H=0,F=1,V=V0,goalV=V0,yaw=0,goalYaw=0,camX=640,near=-1,T=0;
+const seen=new Set();
+function pathU(v){let a=0;for(const o of[-60,-30,0,30,60]){const y=v+o;let i=1;while(i<PATH.length-1&&PATH[i][0]<y)i++;const p=PATH[i-1],q=PATH[i],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0])));a+=p[1]+(q[1]-p[1])*t;}return a/5;}
+function camTarget(){let u=pathU(V);for(const s of ST){let w=Math.max(0,1-Math.abs(V-s.v)/190);w=w*w*(3-2*w);u+=(s.u-u)*w*.8;}return u;}
+
+/* точка мира (u, v – пиксели картинки, h – высота) -> камера */
+function cam(u,v,h){let x=(u-camX)/100,z=(V+BACK-v)/100;const y=h-CAMH,c=Math.cos(yaw),s=Math.sin(yaw),x1=x*c-z*s,z1=x*s+z*c,cp=Math.cos(PITCH),sp=Math.sin(PITCH);
+ return[x1,y*cp+z1*sp,z1*cp-y*sp];}
+function scr(u,v,h){const p=cam(u,v,h);return{x:W/2+F*p[0]/p[2],y:H/2-F*p[1]/p[2],z:p[2]};}
+
+/* ---------- WebGL ---------- */
+const VS=`attribute vec3 p;attribute vec2 t;uniform vec2 half_;uniform float F;varying vec2 v;varying float d;
+void main(){v=t;d=p.z;gl_Position=vec4(p.x*F/half_.x,p.y*F/half_.y,0.,p.z);}`;
+const FS=`precision mediump float;varying vec2 v;varying float d;uniform sampler2D tex;uniform float alpha,fog;
+void main(){vec4 c=texture2D(tex,v);float f=smoothstep(11.,27.,d)*fog;c.rgb=mix(c.rgb,vec3(.72,.89,.86)*c.a,f);gl_FragColor=c*alpha;}`;
+let prog,loc,buf,TX={};
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s;}
+function mkTex(src,repeat){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+ const w=repeat?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+ if(repeat){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}
+ else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;}
+/* картинки для сцены уменьшаем в 2 раза по стороне, чтобы не рябили вдали */
+const load=(k,url)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let src=im;
+  if(k!=='ground'){const c=document.createElement('canvas'),m=Math.min(1,512/Math.max(im.width,im.height));c.width=im.width*m;c.height=im.height*m;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);src=c;}
+  TX[k]=mkTex(src,k==='ground');ok();};im.onerror=no;im.src=url;});
+function blob(stops){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);stops.forEach(s=>r.addColorStop(s[0],s[1]));g.fillStyle=r;g.fillRect(0,0,128,128);return mkTex(c,false);}
+function quad(tx,pts,uv,alpha,fog){const a=[];for(let i=0;i<4;i++)a.push(...pts[i],...uv[i]);
+ gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1f(loc.alpha,alpha);gl.uniform1f(loc.fog,fog);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+const UV=[[0,0],[1,0],[0,1],[1,1]];
+const flat=(tx,u,v,rx,rz,a)=>quad(tx,[cam(u-rx,v-rz,.01),cam(u+rx,v-rz,.01),cam(u-rx,v+rz,.01),cam(u+rx,v+rz,.01)],UV,a,0);
+function stand(tx,key,u,v,h,a,sway){const [iw,ih]=L.size[key],hw=h*iw/ih*50,d=sway;
+ quad(tx,[cam(u-hw+d,v,h),cam(u+hw+d,v,h),cam(u-hw,v,0),cam(u+hw,v,0)],UV,a,1);}
+function draw(){
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform2f(loc.half_,W/2,H/2);gl.uniform1f(loc.F,F);
+ /* земля – плитками, чтобы далёкий край уходил в дымку */
+ for(let v=-700;v<2100;v+=350){const u0=-2508,u1=3762,v1=v+350;
+  quad(TX.ground,[cam(u0,v,0),cam(u1,v,0),cam(u0,v1,0),cam(u1,v1,0)],[[u0/1254,v/1254],[u1/1254,v/1254],[u0/1254,v1/1254],[u1/1254,v1/1254]],1,1);}
+ ST.forEach((s,i)=>{const r=s.h*52+14*Math.sin(T*3+i);flat(TX.glow,s.u,s.v,r*1.25,r*.8,.95);});
+ const list=[];
+ for(const [k,u,v,h] of SC)list.push({k,u,v,h,sc:1});
+ for(const s of ST)list.push({k:s.k,u:s.u,v:s.v,h:s.h,s});
+ list.sort((a,b)=>a.v-b.v);
+ for(const o of list){const d=(V+BACK-o.v)/100;if(d<1.6)continue;
+  let a=o.sc?Math.max(0,Math.min(1,(d-3.2)/1.6)):Math.max(0,Math.min(1,(d-2.6)/1));
+  /* деревце, которое загораживает встречу впереди, делаем прозрачным */
+  if(o.sc&&o.v>-100)for(const s of ST){if(o.v>s.v&&Math.abs(o.u-s.u)<150&&o.v-s.v<330&&Math.abs(V-s.v)<230)a*=.25;}
+  if(!a)continue;
+  flat(TX.shadow,o.u,o.v,o.h*(o.k==='moh'||o.k==='cvety'?55:30),o.h*(o.k==='moh'||o.k==='cvety'?22:14),a*.7);
+  const tree=o.sc&&o.k!=='moh';
+  const hop=o.s&&near===ST.indexOf(o.s)?1+.035*Math.sin(T*4):1;
+  stand(TX[o.k],o.k,o.u,o.v,o.h*hop,a,tree?Math.sin(T*1.3+o.u*.01+o.v*.02)*o.h*2.2:0);
+ }
+}
+async function init(){
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+ loc={};for(const n of['half_','F','tex','alpha','fog'])loc[n]=gl.getUniformLocation(prog,n);
+ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ const p=gl.getAttribLocation(prog,'p'),t=gl.getAttribLocation(prog,'t');gl.enableVertexAttribArray(p);gl.enableVertexAttribArray(t);
+ gl.vertexAttribPointer(p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(t,2,gl.FLOAT,false,20,12);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ await Promise.all(Object.entries(L.tex).map(([k,u])=>load(k,u)));
+ TX.shadow=blob([[0,'rgba(10,40,0,.75)'],[.6,'rgba(10,40,0,.35)'],[1,'rgba(10,40,0,0)']]);
+ TX.glow=blob([[0,'rgba(255,250,170,.0)'],[.5,'rgba(255,245,120,.35)'],[.74,'rgba(255,255,255,.95)'],[1,'rgba(255,230,60,0)']]);
+ document.body.dataset.ready='1';
+}
+function resize(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;const d=Math.min(2.5,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;
+ F=Math.min(H/2/Math.tan(.52),W/2/Math.tan(.39));}
+
+/* ---------- подписи, панель, значки ---------- */
+const tags=ST.map((s,i)=>{const e=document.createElement('div');e.className='tag';e.style.setProperty('--c',s.c);e.innerHTML=`<i>${i+1}</i><span>${s.n}</span>`;$('#tags').appendChild(e);return e;});
+const chips=ST.map((s,i)=>{const b=document.createElement('button');b.dataset.k=s.k;b.style.setProperty('--c',s.c);b.innerHTML=`<i>${i+1}</i><img src="i/${s.k}.webp" alt="" draggable="false"><span>${s.n[0]+s.n.slice(1).toLowerCase()}</span>`;
+ b.onclick=()=>{if(near===i&&Math.abs(V-s.v)<40)openCard(i);else{goalV=s.v;goalYaw=0;touched();}};$('#chips').appendChild(b);return b;});
+function setPanel(i){const s=ST[i];$('#panel').style.setProperty('--c',s?s.c:'#2e8b3d');
+ $('#pn').textContent=s?(i+1)+'. '+s.n:seen.size===5?'ВСЕ 5 ВСТРЕЧ ПРОЙДЕНЫ!':'ИДИ ПО ТРОПЕ';
+ $('#pf').textContent=s?'Как поступит друг природы? Нажми!':'Веди пальцем и скажи, как поступит друг природы';
+ $('#more').style.display=s?'block':'none';
+ chips.forEach((b,k)=>b.classList.toggle('on',k===i));}
+function hud(){
+ let n=-1,d=115;ST.forEach((s,i)=>{const q=Math.abs(V-s.v);if(q<d){d=q;n=i;}});
+ if(n!==near){near=n;setPanel(n);}
+ /* подпись – только у ближней встречи, под её картинкой; если закрыла бы другую картинку – прячем */
+ const box=s=>{const b=scr(s.u,s.v,0),t=scr(s.u,s.v,s.h),[iw,ih]=L.size[s.k],hw=(b.y-t.y)*iw/ih/2;return{l:b.x-hw,r:b.x+hw,t:t.y,b:b.y,z:b.z};};
+ ST.forEach((s,i)=>{const e=tags[i],p=scr(s.u,s.v,0);
+  if(i!==near||p.z<3.4||p.z>13){e.style.display='none';return;}
+  e.style.display='block';
+  const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(5,Math.min(W-w-20,p.x-w/2)),y=p.y+5;
+  const covers=ST.some((o,k)=>{if(k===i)return false;const q=box(o);return q.z>2.8&&x<q.r&&x+w>q.l&&y<q.b&&y+h>q.t;});
+  if(y>H-34||p.x<-20||p.x>W+20||covers){e.style.display='none';return;}
+  e.style.transform=`translate(${x}px,${y}px)`;});
+ $('#way i').style.bottom=(V0-V)/(V0-V1)*100+'%';
+}
+
+/* ---------- палец и мышь ---------- */
+let drag=null,speed=0;
+function touched(){$('#hint').style.opacity=0;}
+const clampV=v=>Math.max(V1,Math.min(V0,v));
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);
+ drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:0,t:performance.now()};speed=0;goalV=V;});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
+ if(drag.moved>8){touched();goalV=clampV(goalV+dy*1.05);speed=dy*1.05;goalYaw=Math.max(-.5,Math.min(.5,goalYaw-dx*.0032));drag.last=performance.now();}});
+function up(e){if(!drag)return;const d=drag;drag=null;
+ if(e.type==='pointerup'&&d.moved<10&&performance.now()-d.t<600){const r=stage.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top);speed=0;return;}
+ if(performance.now()-(d.last||0)>90)speed=0;}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();touched();goalV=clampV(goalV-Math.sign(e.deltaY)*Math.min(70,Math.abs(e.deltaY)));},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'){goalV=clampV(goalV-90);touched();}if(e.key==='ArrowDown'){goalV=clampV(goalV+90);touched();}});
+$('#walk').onclick=()=>{touched();goalYaw=0;const next=ST.find(s=>s.v<goalV-30);goalV=next?next.v:V0;};
+function tap(x,y){
+ const hit=ST.map((s,i)=>{const b=scr(s.u,s.v,0),t=scr(s.u,s.v,s.h),[iw,ih]=L.size[s.k],hw=(b.y-t.y)*iw/ih/2;
+   return{i,z:b.z,in:b.z>2.8&&x>b.x-hw-8&&x<b.x+hw+8&&y>t.y-8&&y<b.y+34};}).filter(a=>a.in).sort((a,b)=>a.z-b.z)[0];
+ touched();
+ if(hit)openCard(hit.i);
+}
+let last=0;
+function frame(ms){
+ const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;T=ms/1000;
+ if(!drag&&Math.abs(speed)>.4){goalV=clampV(goalV+speed);speed*=Math.pow(.02,dt);}
+ const k=1-Math.pow(drag?.00002:.02,dt);
+ V+=(goalV-V)*k;camX+=(camTarget()-camX)*(1-Math.pow(.01,dt));yaw+=(goalYaw-yaw)*k;if(!drag)goalYaw*=Math.pow(.35,dt);
+ draw();hud();requestAnimationFrame(frame);
+}
+
+/* ---------- крупно: объёмная наклейка ---------- */
+let cur=0,ang={x:-4,y:0},vel=0,sd=null,st=null,anim=0;
+const turnY=y=>Math.max(-32,Math.min(32,y));       // наклейка плоская – дальше не поворачиваем
+const line=(ok,t)=>t?`<p><i style="background:${ok?'#2e8b3d':'#c62828'}">${ok?'✔':'✘'}</i><span>${t}</span></p>`:'';
+function openCard(i){
+ cur=i;const s=ST[i],box=$('#v3d');seen.add(s.k);chips[i].classList.add('seen');goalV=s.v;goalYaw=0;speed=0;
+ $('#card').classList.add('on');$('#ci').style.setProperty('--c',s.c);$('#ci').innerHTML=`<b>${i+1}. ${s.n}</b>${line(1,s.ok)}${line(0,s.no)}${s.k==='gnezdo'||s.k==='ptenec'?'<div class="pk">Увидел гнездо или птенца – убери руки за спину и отойди.</div>':''}`;
+ box.innerHTML='';st=document.createElement('div');st.id='st';box.appendChild(st);cancelAnimationFrame(anim);
+ const im=new Image(),mine=st;
+ im.onload=()=>{if(mine!==st)return;const r=box.getBoundingClientRect(),m=Math.min(r.width*.9/im.width,r.height*.94/im.height),w=im.width*m,h=im.height*m;
+  Object.assign(st.style,{width:w+'px',height:h+'px',marginLeft:-w/2+'px',marginTop:-h/2+'px'});
+  for(let n=0;n<9;n++){const c=im.cloneNode();c.draggable=false;c.alt='';c.style.transform=`translateZ(${(n-8)*1.7}px)`;
+   if(n<8)c.style.filter=n?'brightness(.55)':'brightness(0) invert(.95)';else{c.style.backfaceVisibility='hidden';c.style.webkitBackfaceVisibility='hidden';}
+   st.appendChild(c);}};
+ im.src=`i/${s.k}.webp`;ang={x:-4,y:-30};vel=0;
+ const loop=()=>{if(!st||!$('#card').classList.contains('on'))return;
+  if(!sd){ang.y=turnY(ang.y+vel);vel*=.94;const home=Math.sin(performance.now()/900)*16;ang.y+=(home-ang.y)*.035;ang.x+=(-4-ang.x)*.04;}
+  st.style.transform=`rotateX(${ang.x}deg) rotateY(${ang.y}deg)`;anim=requestAnimationFrame(loop);};loop();
+}
+const v3d=$('#v3d');
+v3d.addEventListener('pointerdown',e=>{v3d.setPointerCapture(e.pointerId);sd=[e.clientX,e.clientY];vel=0;});
+v3d.addEventListener('pointermove',e=>{if(!sd)return;const dx=e.clientX-sd[0],dy=e.clientY-sd[1];sd=[e.clientX,e.clientY];ang.y=turnY(ang.y+dx*.7);ang.x=Math.max(-25,Math.min(25,ang.x-dy*.4));vel=dx*.5;});
+v3d.addEventListener('pointerup',()=>sd=null);v3d.addEventListener('pointercancel',()=>sd=null);
+$('#prev').onclick=()=>openCard((cur+4)%5);$('#next').onclick=()=>openCard((cur+1)%5);
+$('#card .x').onclick=()=>{$('#card').classList.remove('on');v3d.innerHTML='';st=null;
+ if(seen.size===5&&!cheered){cheered=true;cheer();}else setPanel(near);};
+/* все пять карточек открыты – хвалим сразу, как только закрыли пятую */
+let cheered=false;
+function cheer(){$('#panel').style.setProperty('--c','#2e8b3d');$('#pn').textContent='ВСЕ 5 ВСТРЕЧ ПРОЙДЕНЫ!';$('#pf').textContent='Молодец, друг природы!';$('#more').style.display='none';}
+$('#more').onclick=()=>{if(near>=0)openCard(near);};
+
+addEventListener('resize',resize);
+setPanel(-1);resize();camX=camTarget();
+if(gl)init().then(()=>requestAnimationFrame(frame)).catch(e=>{console.error(e);fallback();});else fallback();
+function fallback(){cv.style.display='none';$('#hint').style.display='none';$('#walk').style.display='none';$('#way').style.display='none';
+ stage.style.background=`url(${L.tex.ground}) center/cover`;$('#pf').textContent='Нажми на картинку внизу';
+ chips.forEach((b,i)=>b.onclick=()=>openCard(i));}
+</script>
+</body>
+</html>
