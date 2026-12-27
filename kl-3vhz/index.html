@@ -18,7 +18,7 @@ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iteratio
 p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28)))}
 catch(x){try{localStorage.removeItem(KEY)}catch(e){}err.textContent=quiet?'':'Слово не подошло. Попробуйте ещё раз.';busy=false;return}
 try{localStorage.setItem(KEY,norm(word))}catch(e){}
-show(p)}
+show(p);igra(word)}
 function show(p){const n=new DataView(p.buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(p.subarray(4,4+n))),box=document.getElementById('m');let o=4+n;
 for(const part of h){const url=URL.createObjectURL(new Blob([p.subarray(o,o+part.size)],{type:part.type}));o+=part.size;
 if(part.type==='text/x-igra'){const d=JSON.parse(new TextDecoder().decode(p.subarray(o-part.size,o))),a=document.createElement('a');a.className='go';a.href=d.url;a.textContent='▶ '+d.text;box.appendChild(a);continue}
@@ -27,6 +27,12 @@ if(kind==='image')e.alt='Страница атласа';else{e.controls=true;e.a
 box.appendChild(e);if(e.play)e.play().catch(()=>{})}
 box.hidden=false;document.getElementById('f').hidden=true;document.body.classList.add('open')}
 document.getElementById('fm').onsubmit=e=>{e.preventDefault();go(document.getElementById('pw').value)};
+const IGRA='/Pv9LSmWTGLbh2b9v1JIrKH6s6Rj5/UgQ9t1vBWJ7V41vv0lnWXSLGinlLOod9jGNf73XxxvE/LSAcc4tFg=';
+async function igra(word){try{const b=Uint8Array.from(atob(IGRA),c=>c.charCodeAt(0));
+const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(word)),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+const u=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28)));
+const a=document.createElement('a');a.className='go';a.href=u;a.textContent='⭐ Играть и получить штамп';document.getElementById('m').prepend(a)}catch(e){}}
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
 if(saved)go(saved,true);
 </script></body></html>
