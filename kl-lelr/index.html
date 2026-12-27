@@ -10,7 +10,7 @@ video{max-height:88vh;background:#000}a.go{display:block;background:#ffd63f;colo
 <script>
 const err=document.getElementById('err'),KEY='zhivoy-atlas-vhod';let data=null,busy=false;
 const norm=t=>t.normalize('NFKC').trim().toLowerCase();
-async function load(){if(!data){const r=await fetch('live.bin',{cache:'no-cache'});if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}return data}
+async function load(){if(!data){const r=await fetch('../../zhivoy-atlas2-q8m/kl-lelr/live.bin',{cache:'no-cache'});if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}return data}
 async function go(word,quiet){if(busy||!word)return;busy=true;err.textContent='Открываю…';
 let b;try{b=await load()}catch(x){err.textContent='Не получилось загрузить. Проверьте интернет и нажмите ещё раз.';busy=false;return}
 let p;try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(word)),'PBKDF2',false,['deriveKey']);
@@ -27,7 +27,7 @@ if(kind==='image')e.alt='Страница атласа';else{e.controls=true;e.a
 box.appendChild(e);if(e.play)e.play().catch(()=>{})}
 box.hidden=false;document.getElementById('f').hidden=true;document.body.classList.add('open')}
 document.getElementById('fm').onsubmit=e=>{e.preventDefault();go(document.getElementById('pw').value)};
-const IGRA='DFVsmg/3xDr0dJZOHIWOkhZE43jHj40ebGDc58HZJDQcUdmY06QxOD8pGhu6hTVIMZya9GAUoTNQrh8ge80=';
+const IGRA='ndfyvJ4G/RaMJQU7tc87X8Cbf/7VuvXZC+fwYYpnE6ZTjTsXBH1MG+QhGdZlpraRYJ3jPdSFHaVBewzgn5E=';
 async function igra(word){try{const b=Uint8Array.from(atob(IGRA),c=>c.charCodeAt(0));
 const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(word)),'PBKDF2',false,['deriveKey']);
 const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);

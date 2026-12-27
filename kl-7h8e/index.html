@@ -10,7 +10,7 @@ video{max-height:88vh;background:#000}a.go{display:block;background:#ffd63f;colo
 <script>
 const err=document.getElementById('err'),KEY='zhivoy-atlas-vhod';let data=null,busy=false;
 const norm=t=>t.normalize('NFKC').trim().toLowerCase();
-async function load(){if(!data){const r=await fetch('live.bin',{cache:'no-cache'});if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}return data}
+async function load(){if(!data){const r=await fetch('../../zhivoy-atlas2-q8m/kl-7h8e/live.bin',{cache:'no-cache'});if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}return data}
 async function go(word,quiet){if(busy||!word)return;busy=true;err.textContent='Открываю…';
 let b;try{b=await load()}catch(x){err.textContent='Не получилось загрузить. Проверьте интернет и нажмите ещё раз.';busy=false;return}
 let p;try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(word)),'PBKDF2',false,['deriveKey']);
