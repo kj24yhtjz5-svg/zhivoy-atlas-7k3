@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Живая карточка: планеты</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b1030;font-family:Arial,sans-serif;color:#fff}
+#ar,#free{position:fixed;inset:0;overflow:hidden;touch-action:none}
+button{font:700 17px Arial,sans-serif;border:0;border-radius:30px;padding:13px 22px;background:#f2a51a;color:#1b1400}
+button.g{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 30%,#3b2a8c,#0b1030 70%)}
+#start h1{font-size:30px;line-height:1.1;color:#ffe27a}
+#start img{height:38vh;border-radius:12px;box-shadow:0 0 40px #7b4dff;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-9px) rotate(1.5deg)}}
+#start p{font-size:16px;line-height:1.35;max-width:330px}
+#msg{color:#ffd0c0}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:10;background:rgba(10,14,50,.78);border:1px solid #7b4dff;border-radius:22px;padding:10px 18px;font-weight:700;font-size:15px;white-space:nowrap;display:none}
+#bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;display:none;justify-content:center;gap:10px}
+#fact{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;background:rgba(12,16,56,.93);border:2px solid #f2a51a;border-radius:18px;padding:14px 16px;display:none;text-align:center}
+#fact h2{font-size:24px;color:#ffe27a;margin-bottom:6px}
+#fact p{font-size:17px;line-height:1.35;margin-bottom:11px}
+#snap{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#snap img{max-width:92%;max-height:76%;border-radius:10px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/renderers/CSS3DRenderer.js":"./lib/CSS3DRenderer.js"}}</script>
+</head>
+<body>
+<div id="ar"></div><div id="free"></div>
+<div id="start">
+  <h1>ПЛАНЕТЫ<br>ОЖИВАЮТ!</h1>
+  <img src="karta.jpg" alt="карточка">
+  <p>Положи карточку на стол, включи камеру и наведи на неё телефон.<br><b>Нажимай на планеты – у каждой свой секрет.</b></p>
+  <button id="cam">Включить камеру</button>
+  <button id="nocam" class="g">Смотреть без камеры</button>
+  <p id="msg"></p>
+</div>
+<div id="hint">Наведи телефон на всю карточку</div>
+<div id="bar"><button id="parad">Парад планет</button><button id="photo" class="g">Фото</button></div>
+<div id="fact"><h2></h2><p></p><button>Назад к планетам</button></div>
+<div id="snap"><img alt="фото с планетами"><p>Подержи палец на фото, чтобы сохранить</p><button>Закрыть</button></div>
+
+<script type="module">
+import * as THREE from 'three';
+const $ = s => document.querySelector(s);
+const data = await (await fetch('mesta.json')).json();
+const loader = new THREE.TextureLoader();
+const tex = f => new Promise((ok, no) => loader.load(f, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
+
+/* карточка: ширина 1, высота 1.5, центр – 0; мм → единицы */
+const X = mm => mm / 100 - .5, Y = mm => .75 - mm / 100;
+const IDS = data.planety.map(p => p.id);
+const DIA = {merkurij:.058, venera:.086, zemlya:.092, mars:.069, yupiter:.176, saturn:.14, uran:.12, neptun:.115};
+const RX = [.155,.21,.27,.33,.40,.47,.53,.58], RY = [.20,.29,.37,.45,.56,.66,.74,.82];
+const PER = [8,12,16,22,34,46,60,76];                        /* секунд на круг: чем дальше, тем медленнее */
+const START = [2.4,.5,4.1,5.6,1.5,3.4,.0,2.9];
+const SPIN = {merkurij:.5, venera:-.18, zemlya:1.1, mars:1, yupiter:1.7, saturn:1.5, uran:1.3, neptun:1.2};
+const TILT = {zemlya:.41, mars:.44, yupiter:.05, saturn:.47, uran:1.71, neptun:.49};
+const SUN0 = new THREE.Vector3(0, .04, .2);
+
+const T = {};
+await Promise.all([...IDS, 'solnce'].map(async n => T[n] = await tex(`t_${n}.jpg`)));
+[T.ring, T.rays, T.sky] = await Promise.all(['ring.png', 'solnce.png', 'nebo.jpg'].map(tex));
+
+const world = new THREE.Group();
+const geo = new THREE.SphereGeometry(.5, 48, 32);
+const sprite = (map, w, h, opt = {}) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map, transparent:true, depthWrite:false, ...opt})); s.scale.set(w, h, 1); return s; };
+function canvas(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const glow = col => canvas(256, 256, (g) => { const r = g.createRadialGradient(128,128,10,128,128,128); r.addColorStop(0, col); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0,0,256,256); });
+const nameTag = (text, color) => canvas(512, 112, (g) => {
+  g.font = '700 58px Arial'; const w = Math.min(500, g.measureText(text).width + 54);
+  g.fillStyle = 'rgba(10,14,52,.86)'; g.strokeStyle = color; g.lineWidth = 7;
+  g.beginPath(); g.roundRect((512 - w) / 2, 10, w, 90, 44); g.fill(); g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 58); });
+
+/* небо на месте напечатанного: планеты «уходят» из бумаги */
+const skyW = .908, skyH = .946;
+{ const a = T.sky.image.width / T.sky.image.height, b = skyW / skyH; T.sky.repeat.set(Math.min(1, b / a), Math.min(1, a / b)); T.sky.offset.set((1 - T.sky.repeat.x) / 2, (1 - T.sky.repeat.y) / 2); }
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(skyW, skyH), new THREE.MeshBasicMaterial({map:T.sky, transparent:true, opacity:0}));
+sky.position.set(0, Y(22.8 + skyH * 50), .002); sky.renderOrder = -5; world.add(sky);      /* небо рисуется раньше лучей Солнца */
+
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({length:240}, (_, i) => i % 3 === 0 ? (Math.random() - .5) * 1.15 : i % 3 === 1 ? (Math.random() - .5) * 1.7 : .04 + Math.random() * .42), 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({map:glow('#fff'), size:.022, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+world.add(stars);
+
+world.add(new THREE.AmbientLight(0xffffff, 1.75));
+const lamp = new THREE.DirectionalLight(0xfff2dd, 1.7); lamp.position.set(-.6, .8, 1); world.add(lamp); world.add(lamp.target);
+
+/* Солнце */
+const sun = new THREE.Group(); world.add(sun);
+const sunBall = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map:T.solnce})); sunBall.scale.setScalar(.16); sun.add(sunBall);
+const rays = sprite(T.rays, .275, .274); rays.renderOrder = -1; sun.add(rays);
+const halo = sprite(glow('rgba(255,170,30,.85)'), .46, .46, {blending:THREE.AdditiveBlending}); halo.renderOrder = -2; sun.add(halo);
+
+/* планеты */
+const orbits = [], planets = data.planety.map((info, i) => {
+  const id = info.id, d = DIA[id], g = new THREE.Group(), tilt = new THREE.Group(), ball = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({map:T[id]}));
+  ball.scale.setScalar(d); tilt.add(ball); tilt.rotation.z = -(TILT[id] || 0); tilt.rotation.x = .25; g.add(tilt);
+  if (id === 'saturn' || id === 'uran') {
+    const big = id === 'saturn', ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:T.ring, transparent:true, side:THREE.DoubleSide, opacity:big ? 1 : .35, depthWrite:false}));
+    ring.scale.setScalar(d * (big ? 2.3 : 1.8)); ring.rotation.x = -Math.PI / 2 + (big ? .3 : .1); tilt.add(ring);
+  }
+  const tag = sprite(nameTag(`${i + 1} ${info.imya}`, info.cvet), .2, .044, {depthTest:false}); tag.position.y = -(d / 2 + .026); tag.renderOrder = 5; g.add(tag);
+  const hit = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({visible:false})); hit.scale.setScalar(Math.max(d * 1.5, .085)); g.add(hit); hit.userData.i = i;
+  const pts = Array.from({length:129}, (_, k) => new THREE.Vector3(Math.cos(k / 64 * Math.PI) * RX[i], Math.sin(k / 64 * Math.PI) * RY[i], 0));
+  const orbit = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0xffffff, transparent:true, opacity:0}));
+  orbit.position.copy(SUN0); world.add(orbit); orbits.push(orbit); world.add(g);
+  const m = data.mesta[id];
+  return {i, id, info, d, g, tilt, ball, tag, hit, from:new THREE.Vector3(X(m.x), Y(m.y), .01), s0:(id === 'saturn' ? m.w * .66 : m.w) / 100 / d, a:START[i]};
+});
+const sunFrom = new THREE.Vector3(X(data.mesta.solnce.x), Y(data.mesta.solnce.y), .01);
+
+/* эффекты для «секрета» каждой планеты */
+const fx = new THREE.Group(); world.add(fx);
+const part = (map, w, h, o) => sprite(map, w, h, o);
+function secret(p){
+  rest(); const S = .36, list = [];
+  if (p.id === 'venera') { const h = part(glow('rgba(255,90,0,.95)'), S * 2, S * 2, {blending:THREE.AdditiveBlending}); h.position.z = -.2; fx.add(h); list.push(t => h.scale.setScalar(S * (1.75 + .3 * Math.sin(t * 4)))); }
+  if (p.id === 'merkurij') { const cake = canvas(128, 128, g => { g.fillStyle = '#ffd9e8'; g.fillRect(24,66,80,44); g.fillStyle = '#e0600f'; g.fillRect(24,66,80,12); g.fillStyle = '#4aa3ff'; g.fillRect(59,34,10,32); g.fillStyle = '#ffd21f'; g.beginPath(); g.ellipse(64,22,8,13,0,0,7); g.fill(); });
+    for (let k = 0; k < 4; k++) { const c = part(cake, .09, .09); fx.add(c); list.push(t => { const a = t * 2.4 + k * Math.PI / 2; c.position.set(Math.cos(a) * S * .82, Math.sin(a) * S * .3, Math.sin(a) * S * .8); }); } }
+  if (p.id === 'zemlya') { const moon = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({map:T.merkurij})); moon.scale.setScalar(S * .27); fx.add(moon); list.push(t => moon.position.set(Math.cos(t) * S * .8, Math.sin(t) * S * .18, Math.sin(t) * S * .8)); }
+  if (p.id === 'mars') { const dot = glow('rgba(230,90,40,1)'); for (let k = 0; k < 90; k++) { const c = part(dot, .016, .016), a = Math.random() * 7, r = S * (.55 + Math.random() * .4), y = (Math.random() - .5) * S; fx.add(c); list.push(t => c.position.set(Math.cos(t * .9 + a) * r, y + Math.sin(t * 2 + a) * .012, Math.sin(t * .9 + a) * r)); } }
+  if (p.id === 'yupiter') { const e = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({map:T.zemlya})); e.scale.setScalar(S / 11); e.position.set(S * .62, -S * .3, S * .3); fx.add(e); const l = part(nameTag('вот такая Земля', '#4aa3ff'), .26, .057, {depthTest:false}); l.position.set(S * .45, -S * .47, S * .3); fx.add(l); list.push(t => e.rotation.y = t); }
+  if (p.id === 'saturn') { const w = new THREE.Mesh(new THREE.CircleGeometry(S * 1.15, 48), new THREE.MeshBasicMaterial({color:0x35b6ff, transparent:true, opacity:.55, side:THREE.DoubleSide, depthWrite:false})); w.rotation.x = -Math.PI / 2 + .55; w.position.y = -S * .2; fx.add(w);
+    const bub = glow('rgba(215,245,255,1)'); for (let k = 0; k < 24; k++) { const c = part(bub, .022, .022), x = (Math.random() - .5) * S * 2, o = Math.random(); fx.add(c); list.push(t => c.position.set(x, -S * .5 + ((t * .25 + o) % 1) * S * .45, S * .55)); }
+    list.push(t => p.tilt.position.y = Math.sin(t * 2.6) * .02 / p.g.scale.x); }
+  if (p.id === 'uran') list.push(t => { p.tilt.position.x = Math.sin(t * 1.4) * .15 / p.g.scale.x; p.ball.rotation.y = -t * 3; });
+  if (p.id === 'neptun') { for (let k = 0; k < 9; k++) { const y = (k / 8 - .5) * S * .8, r = Math.sqrt(Math.max(0, (S * .56) ** 2 - y * y)); const pts = Array.from({length:24}, (_, j) => new THREE.Vector3(Math.cos(j / 23 * 2.1) * r, y, Math.sin(j / 23 * 2.1) * r)); const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0xffffff, transparent:true, opacity:.9})); l.rotation.order = 'XYZ'; l.rotation.x = .5; fx.add(l); list.push(t => l.rotation.y = -t * (4 + (k % 3) * 2) - k); } }
+  fx.userData.list = list;
+}
+
+function rest(){ fx.clear(); fx.userData.list = []; planets.forEach(p => p.tilt.position.set(0, 0, 0)); }
+
+/* звуки – без голоса */
+let ac;
+function ping(f, len = .35, type = 'sine', to = f * 1.5){ if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(to, n + len); g.gain.setValueAtTime(.001, n); g.gain.exponentialRampToValueAtTime(.16, n + .03); g.gain.exponentialRampToValueAtTime(.001, n + len); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + len); }
+
+/* состояние */
+let born = null, focus = -1, parade = false, now = 0;
+const clamp = x => Math.min(1, Math.max(0, x)), ease = x => 1 - (1 - x) ** 3;
+function birth(){ if (born !== null) return; born = now; ping(120, 1.1, 'sawtooth', 500); IDS.forEach((_, i) => setTimeout(() => ping(330 * 1.122 ** i), 900 + i * 320)); }
+
+const tmp = new THREE.Vector3();
+function step(dt){
+  now += dt; const age = born === null ? 0 : now - born;
+  sky.material.opacity = ease(clamp(age / .8)); stars.material.opacity = ease(clamp(age / 1.5)) * .9;
+  stars.rotation.z = Math.sin(now * .05) * .04;
+  const s = ease(clamp(age / 1.1));
+  sun.visible = born !== null;
+  if (s < 1) sun.position.lerpVectors(sunFrom, SUN0, s); else sun.position.lerp(parade && focus < 0 ? tmp.set(-.15, .575, .22) : SUN0, 1 - Math.exp(-dt * 7)); sun.scale.setScalar(1.6 - .6 * s + Math.sin(clamp(age / 1.1) * Math.PI) * .5);
+  sunBall.rotation.y += dt * .3; rays.material.rotation = now * .12; halo.scale.setScalar(.46 + .04 * Math.sin(now * 3));
+  if (focus === 8) sun.scale.setScalar(2.1 + .08 * Math.sin(now * 9));
+  for (const p of planets) {
+    const k = clamp((age - .9 - p.i * .32) / 1.3), e = ease(k);
+    if (!parade && focus < 0 && k >= 1) p.a += dt * Math.PI * 2 / PER[p.i];
+    let scale = 1;
+    if (parade) { const prev = planets.slice(0, p.i).reduce((v, q) => v + q.d + .028, 0); tmp.set(-.15, .465 - prev - p.d / 2, .22); }
+    else { const a = p.a + (1 - e) * 3; tmp.set(SUN0.x + Math.cos(a) * RX[p.i], SUN0.y + Math.sin(a) * RY[p.i], SUN0.z); }
+    if (focus === p.i) { tmp.set(0, .1, .42); scale = .36 / p.d; }
+    else if (focus >= 0) scale = .5;
+    const dest = k < 1 ? tmp.lerpVectors(p.from, tmp, e).add({x:0, y:0, z:Math.sin(k * Math.PI) * .18}) : tmp;
+    p.g.position.lerp(dest, k < 1 || born === null ? 1 : 1 - Math.exp(-dt * 7));
+    const sc = k < 1 ? p.s0 + (1 - p.s0) * e : p.g.scale.x + (scale - p.g.scale.x) * (1 - Math.exp(-dt * 7));
+    p.g.scale.setScalar(sc); p.g.visible = born !== null && k > 0 && !(focus === 8);
+    p.ball.rotation.y += dt * SPIN[p.id];
+    p.tag.visible = focus < 0 && k >= 1;
+    p.tag.position.set(parade ? p.d / 2 + (p.id === 'saturn' ? .2 : .13) : 0, parade ? 0 : -(p.d / 2 + .026), 0);
+  }
+  orbits.forEach((o, i) => o.material.opacity = (parade || focus >= 0) ? 0 : .75 * clamp((age - 1 - i * .3) / 1));
+  if (focus >= 0 && focus < 8) { fx.position.copy(planets[focus].g.position); (fx.userData.list || []).forEach(f => f(now)); }
+}
+
+function open(i){
+  focus = i; const p = i < 8 ? planets[i] : null;
+  $('#fact h2').textContent = p ? p.info.imya : 'Солнце';
+  $('#fact p').textContent = p ? p.info.fakt : 'Это не планета, а звезда. Оно светит само, а планеты освещает.';
+  $('#fact').style.display = 'block'; $('#bar').style.display = 'none'; $('#hint').style.display = 'none';
+  if (p) secret(p); else rest();
+  ping(520, .5, 'triangle', 1040);
+}
+function close(){ focus = -1; rest(); $('#fact').style.display = 'none'; $('#bar').style.display = 'flex'; ping(600, .3, 'sine', 300); }
+$('#fact button').onclick = close;
+$('#parad').onclick = () => { parade = !parade; $('#parad').textContent = parade ? 'Снова летать' : 'Парад планет'; ping(440, .6, 'triangle', 880); };
+
+function touch(el, camera, renderer, drag){
+  let d = null;
+  el.addEventListener('pointerdown', e => d = {x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY});
+  el.addEventListener('pointermove', e => { if (!d || !drag) return; drag(e.clientX - d.lx, e.clientY - d.ly); d.lx = e.clientX; d.ly = e.clientY; });
+  el.addEventListener('pointerup', e => {
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) { d = null; return; }
+    d = null; if (born === null || focus >= 0) return;
+    const r = renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+    const got = ray.intersectObjects([...planets.map(p => p.hit), sunBall], false)[0];
+    if (got) open(got.object.userData.i ?? 8);
+  });
+}
+
+function sound(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+function shot(renderer, scene, camera, host){
+  const box = host.getBoundingClientRect(), k = 2, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = box.width * k; c.height = box.height * k; g.fillStyle = '#0b1030'; g.fillRect(0, 0, c.width, c.height);
+  renderer.render(scene, camera);
+  for (const el of [host.querySelector('video'), renderer.domElement]) if (el) { const r = el.getBoundingClientRect(); g.drawImage(el, (r.left - box.left) * k, (r.top - box.top) * k, r.width * k, r.height * k); }
+  g.font = `700 ${15 * k}px Arial`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 8;
+  g.fillText('– ◆ Карточки от Вадима ◆ –', c.width / 2, c.height - 16 * k);
+  $('#snap img').src = c.toDataURL('image/jpeg', .9); $('#snap').style.display = 'flex';
+}
+$('#snap button').onclick = () => $('#snap').style.display = 'none';
+
+function freeMode(){
+  $('#start').style.display = 'none'; $('#ar').style.display = 'none'; sound();
+  const host = $('#free'), renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1030);
+  const camera = new THREE.PerspectiveCamera(40, 1, .01, 50), pivot = new THREE.Group(); scene.add(pivot); pivot.add(world); pivot.rotation.x = -.55;
+  tex('karta.jpg').then(t => { const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.5), new THREE.MeshBasicMaterial({map:t})); card.position.z = -.004; world.add(card); });
+  const size = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; const fit = Math.max(1.75, 1.22 / camera.aspect); camera.position.set(0, -.04, fit / 2 / Math.tan(THREE.MathUtils.degToRad(20))); camera.updateProjectionMatrix(); };
+  addEventListener('resize', size); size(); $('#bar').style.display = 'flex';
+  touch(renderer.domElement, camera, renderer, (dx, dy) => { pivot.rotation.y += dx * .006; pivot.rotation.x = Math.max(-1.25, Math.min(.5, pivot.rotation.x + dy * .006)); });
+  $('#photo').onclick = () => shot(renderer, scene, camera, host);
+  const clock = new THREE.Clock(); setTimeout(birth, 600);
+  renderer.setAnimationLoop(() => { step(Math.min(.05, clock.getDelta())); renderer.render(scene, camera); });
+}
+$('#nocam').onclick = freeMode;
+if (location.search === '?test') window.TEST = {open, close, planets, parad:() => $('#parad').click(), tracking:() => born !== null};
+
+$('#cam').onclick = async () => {
+  sound(); $('#cam').disabled = true; $('#cam').textContent = 'Включаю…'; $('#msg').textContent = '';
+  try {
+    const {MindARThree} = await import('./lib/mindar-image-three.prod.js');
+    const host = $('#ar'), ar = new MindARThree({container:host, imageTargetSrc:'card.mind', uiLoading:'no', uiScanning:'no', uiError:'no', warmupTolerance:2, missTolerance:8});
+    const {renderer, scene, camera} = ar, anchor = ar.addAnchor(0);
+    world.matrixAutoUpdate = false; world.visible = false; scene.add(world);
+    let seen = false;
+    anchor.onTargetFound = () => { seen = true; world.visible = true; birth(); $('#hint').style.display = 'none'; if (focus < 0) $('#bar').style.display = 'flex'; };
+    anchor.onTargetLost = () => { seen = false; };      /* планеты остаются в комнате там, где были */
+    await ar.start();
+    $('#start').style.display = 'none'; $('#hint').style.display = 'block';
+    touch(host, camera, renderer);
+    $('#photo').onclick = () => shot(renderer, scene, camera, host);
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => { if (seen) { world.matrix.copy(anchor.group.matrix); world.matrixWorldNeedsUpdate = true; } step(Math.min(.05, clock.getDelta())); renderer.render(scene, camera); });
+  } catch (e) {
+    console.error(e);
+    $('#cam').textContent = 'Включить камеру'; $('#cam').disabled = false;
+    $('#msg').textContent = 'Камера не открылась. Откройте эту страницу в Safari или Chrome и разрешите камеру – или смотрите без камеры.';
+  }
+};
+</script>
+</body>
+</html>
