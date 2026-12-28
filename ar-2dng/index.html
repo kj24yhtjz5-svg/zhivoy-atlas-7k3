@@ -76,10 +76,10 @@ const nameTag = (text, color) => canvas(512, 112, (g) => {
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 58); });
 
 /* небо на месте напечатанного: планеты «уходят» из бумаги */
-const skyW = .908, skyH = .946;
+const skyW = data.nebo.w / 100, skyH = data.nebo.h / 100;
 { const a = T.sky.image.width / T.sky.image.height, b = skyW / skyH; T.sky.repeat.set(Math.min(1, b / a), Math.min(1, a / b)); T.sky.offset.set((1 - T.sky.repeat.x) / 2, (1 - T.sky.repeat.y) / 2); }
 const sky = new THREE.Mesh(new THREE.PlaneGeometry(skyW, skyH), new THREE.MeshBasicMaterial({map:T.sky, transparent:true, opacity:0}));
-sky.position.set(0, Y(22.8 + skyH * 50), .002); sky.renderOrder = -5; world.add(sky);      /* небо рисуется раньше лучей Солнца */
+sky.position.set(0, Y(data.nebo.y + data.nebo.h / 2), .002); sky.renderOrder = -5; world.add(sky);      /* небо рисуется раньше лучей Солнца */
 
 const starGeo = new THREE.BufferGeometry();
 starGeo.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({length:240}, (_, i) => i % 3 === 0 ? (Math.random() - .5) * 1.15 : i % 3 === 1 ? (Math.random() - .5) * 1.7 : .04 + Math.random() * .42), 3));
