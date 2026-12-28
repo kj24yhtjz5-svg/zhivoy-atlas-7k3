@@ -33,8 +33,8 @@ button.g{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255
   <h1>ПЛАНЕТЫ<br>ОЖИВАЮТ!</h1>
   <img src="karta.jpg" alt="карточка">
   <p>Положи карточку на стол, включи камеру и наведи на неё телефон.<br><b>Нажимай на планеты – у каждой свой секрет.</b></p>
-  <button id="cam">Включить камеру</button>
-  <button id="nocam" class="g">Смотреть без камеры</button>
+  <button id="cam" disabled>Загружаю…</button>
+  <button id="nocam" class="g" disabled>Смотреть без камеры</button>
   <p id="msg"></p>
 </div>
 <div id="hint">Наведи телефон на всю карточку</div>
@@ -225,6 +225,7 @@ function freeMode(){
   renderer.setAnimationLoop(() => { step(Math.min(.05, clock.getDelta())); renderer.render(scene, camera); });
 }
 $('#nocam').onclick = freeMode;
+$('#cam').textContent = 'Включить камеру'; $('#cam').disabled = $('#nocam').disabled = false;
 if (location.search === '?test') window.TEST = {open, close, planets, parad:() => $('#parad').click(), tracking:() => born !== null};
 
 $('#cam').onclick = async () => {
